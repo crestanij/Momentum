@@ -1,0 +1,37 @@
+# AGENTS.md — Momentum
+
+AI engineering guide for working in the **Momentum** codebase.
+
+## Stack Invariants
+
+- **Backend:** PHP 8.4 + Laravel 12 (`/up` unauthenticated healthcheck)
+- **Database:** SQLite in WAL mode (`journal_mode=WAL`, `synchronous=NORMAL`, `busy_timeout=5000`, `foreign_keys=ON`)
+- **Frontend:** Vue 3 + TypeScript via Inertia (`@inertiajs/vue3`), Tailwind CSS v4 (`@tailwindcss/vite`), `shadcn-vue` (`new-york`, `neutral`), `@lucide/vue`, `echarts`
+- **Routing:** Laravel Wayfinder (`laravel/wayfinder` + `@laravel/vite-plugin-wayfinder`) — never use Ziggy or hand-written route strings when Wayfinder exports apply
+- **Auth & Edge:** Multi-user auth (`user_id` ownership checks on all resources), 30-day session lifetime (`SESSION_LIFETIME=43200`), optional Cloudflare Access JWT SSO (`CF_ACCESS_ENABLED`)
+
+## Project Structure
+
+- `app/Models/`: `User`, `Exercise`, `Program`, `ProgramItem`, `WorkoutLog`
+- `app/Services/`: `PersonalBestService`, `StatsService`, `InsightsService`, `DataTransferService`
+- `app/Http/Controllers/`: `TodayController`, `TimerController`, `ExerciseController`, `ProgramController`, `WorkoutLogController`, `StatsController`, `HistoryController`, `InsightsController`, `DataTransferController`
+- `app/Http/Middleware/`: `VerifyCloudflareAccess`, `CloudflareCacheControl`, `HandleInertiaRequests`
+- `resources/js/pages/`: `Today.vue`, `Timer.vue`, `Exercises.vue`, `Programs.vue`, `Stats.vue`, `History.vue`, `Insights.vue`, `auth/*`, `settings/*`
+- `docker/`: `nginx.conf.template`, `supervisord.conf`, `php.ini`, `entrypoint.sh`
+- `docs/`: `architecture.md`, `deployment.md`
+
+## Essential Commands
+
+- Regenerate Wayfinder types after route/controller edits: `php artisan wayfinder:generate --with-form`
+- Typecheck Vue + TypeScript: `npx vue-tsc --noEmit`
+- Build frontend bundle: `npm run build`
+- Run test suite: `php artisan test`
+
+## Critical Rules
+
+1. Import all icons from `@lucide/vue` (never `lucide-vue-next`).
+2. Keep `/up` unauthenticated and exempt from `VerifyCloudflareAccess` and edge cache headers.
+3. Enforce `$record->user_id === $request->user()->id` on every Exercise, Program, ProgramItem, and WorkoutLog action.
+4. Preserve `PersonalBestService` invariants (independent `left`/`right` PBs, `0 kg` bodyweight bucket, Epley e1RM for weighted `reps`).
+5. Never cache `/up`, `/login`, `/logout`, or `X-Inertia` responses inside `public/sw.js`.
+6. Persist the full `/data` directory in Docker (not just the `.sqlite` file) so `-wal` and `-shm` files remain intact.

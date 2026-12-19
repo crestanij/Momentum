@@ -1,0 +1,32 @@
+services:
+  app:
+    # For GHCR pull updates: set MOMENTUM_IMAGE=ghcr.io/<owner>/<repo>:main in .env, then run:
+    #   docker compose pull && docker compose up -d
+    image: ${MOMENTUM_IMAGE:-momentum:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${APP_PORT:-8080}:${PORT:-8080}"
+    environment:
+      PORT: "${PORT:-8080}"
+      APP_NAME: "${APP_NAME:-Momentum}"
+      APP_URL: "${APP_URL:-http://localhost:8080}"
+      APP_KEY: "${APP_KEY:?Set APP_KEY in .env}"
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /data/database.sqlite
+      SESSION_DRIVER: database
+      SESSION_LIFETIME: "${SESSION_LIFETIME:-43200}"
+      SESSION_EXPIRE_ON_CLOSE: "false"
+      SESSION_SECURE_COOKIE: "${SESSION_SECURE_COOKIE:-}"
+      CF_ACCESS_ENABLED: "${CF_ACCESS_ENABLED:-false}"
+      CF_ACCESS_TEAM_DOMAIN: "${CF_ACCESS_TEAM_DOMAIN:-}"
+      CF_ACCESS_AUD: "${CF_ACCESS_AUD:-}"
+    volumes:
+      - app_data:/data
+      - app_storage:/var/www/html/storage/app
+    restart: unless-stopped
+
+volumes:
+  app_data:
+  app_storage:

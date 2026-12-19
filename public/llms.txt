@@ -1,0 +1,9 @@
+# Momentum
+
+Strength & mobility exercise tracker built with Laravel 12, Vue 3, Inertia, TypeScript, Tailwind CSS v4, shadcn-vue, ECharts, and SQLite WAL.
+
+## Docs
+- Human overview: README.md
+- Architecture & PB rules: docs/architecture.md
+- Docker, GHCR & Cloudflare deployment: docs/deployment.md
+- AI agent instructions: AGENTS.md
