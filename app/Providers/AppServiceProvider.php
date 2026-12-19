@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
     {
         if (DB::connection() instanceof SQLiteConnection) {
             $database = DB::connection()->getDatabaseName();
-            if ($database !== ':memory:') {
+            if ($database !== ':memory:' && is_string($database) && file_exists($database)) {
                 DB::unprepared(<<<'SQL'
                     PRAGMA journal_mode = WAL;
                     PRAGMA synchronous = NORMAL;
