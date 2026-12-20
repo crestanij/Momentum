@@ -103,6 +103,8 @@ curl -f http://127.0.0.1:8080/up
 
 If everything is healthy, `curl` finishes with exit code `0` (an empty `200 OK` response), and `docker compose ps` shows `(healthy)`.
 
+> **Note if you changed `PORT` (e.g., `8081`):** Replace `8080` in the `curl` command above with your port (`curl -f http://127.0.0.1:8081/up`). In `docker compose ps`, you will still see `8080/tcp, 9000/tcp` alongside `0.0.0.0:8081->8081/tcp`—those first two are only internal image metadata and are **not** bound on your server.
+
 #### 6. Open Momentum in your browser
 
 Visit `http://<your-server-ip>:8080`, click **Sign up** to create your first user account, and start adding exercises and programmes.
@@ -142,12 +144,19 @@ sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plug
 
 #### 4. Allow your user to run Docker without `sudo`
 
+Add your user to the `docker` group:
+
 ```bash
 sudo usermod -aG docker "$USER"
-newgrp docker
 ```
 
-Verify Docker and Compose work cleanly:
+**Important:** Linux only applies new group memberships when a new login session starts. Type `exit` to close your SSH session, **SSH back in**, and verify that `docker` appears in your active groups:
+
+```bash
+id
+```
+
+You should see `(docker)` in the `groups=...` output (if you skip logging out and back in, `docker compose` will fail with `permission denied ... /var/run/docker.sock`). Then verify Docker and Compose work cleanly:
 
 ```bash
 docker --version

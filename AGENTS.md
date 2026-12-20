@@ -35,3 +35,5 @@ AI engineering guide for working in the **Momentum** codebase.
 4. Preserve `PersonalBestService` invariants (independent `left`/`right` PBs, `0 kg` bodyweight bucket, Epley e1RM for weighted `reps`).
 5. Never cache `/up`, `/login`, `/logout`, or `X-Inertia` responses inside `public/sw.js`.
 6. Persist the full `/data` directory in Docker (not just the `.sqlite` file) so `-wal` and `-shm` files remain intact.
+7. Keep `if_not_empty` on `HTTP_X_FORWARDED_*` FastCGI parameters in `docker/nginx.conf.template` so direct non-proxied requests do not inject empty forwarded headers into Symfony/Laravel (`trustProxies`).
+8. Keep the `file_exists($database)` guard around SQLite `PRAGMA` statements in `AppServiceProvider::boot()` so pre-database Artisan commands (`package:discover`, `wayfinder:generate`) succeed cleanly during builds and CI.

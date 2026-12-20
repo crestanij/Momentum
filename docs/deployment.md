@@ -55,3 +55,9 @@ The Docker `HEALTHCHECK` automatically probes `http://127.0.0.1:${PORT:-8080}/up
   - `CF_ACCESS_AUD=<application-audience-tag>` (the **Application Audience (AUD) Tag** from Cloudflare Zero Trust → Access → Applications → your app → Overview)
   - Exclude `/up` in Cloudflare Access only if external uptime probes check `/up` over the public hostname.
   - Expired Zero Trust sessions trigger an automatic page reload in `resources/js/app.ts` to re-authenticate cleanly.
+
+## 4. Troubleshooting Notes
+
+- **`permission denied ... /var/run/docker.sock`:** Run `sudo usermod -aG docker "$USER"`, then `exit` and SSH back in (confirm `id` lists `(docker)`).
+- **`8080/tcp, 9000/tcp` shown in `docker compose ps` on custom `PORT`:** Those are unmapped `EXPOSE` metadata from the image; traffic only binds to the `0.0.0.0:<PORT>-><PORT>/tcp` host port configured in `.env`.
+- **Direct LAN access vs. reverse proxy (`X-Forwarded-*`):** `docker/nginx.conf.template` uses `if_not_empty` on `HTTP_X_FORWARDED_*` FastCGI params so direct `http://<lan-ip>:<port>` visits do not receive empty forwarded host/port values when `trustProxies(at: '*')` is active.
