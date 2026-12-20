@@ -23,6 +23,13 @@ Choose the guide that matches your server:
 - **[Option 1: Docker is already installed](#option-1-docker-is-already-installed)**
 - **[Option 2: Fresh Ubuntu Server (Docker is NOT installed yet)](#option-2-fresh-ubuntu-server-docker-is-not-installed-yet)**
 
+### How `compose.yaml` and `.env` Work Together (Important)
+
+You **do not** configure settings in both files:
+
+- **`compose.yaml`** defines *how* Docker runs the container (which image to download, port forwarding, and persistent storage folders). **You never need to edit `compose.yaml`.**
+- **`.env`** holds all of your settings (your port, URL, encryption key, and optional Cloudflare settings). `compose.yaml` automatically loads every value from `.env` via `env_file: .env`.
+
 ---
 
 ### Option 1: Docker Is Already Installed
@@ -38,29 +45,17 @@ cd ~/momentum
 
 #### 2. Create `compose.yaml`
 
-Create a file named `compose.yaml`:
+Copy and run this block as-is (you won't need to edit anything inside it):
 
 ```bash
 cat <<'EOF' > compose.yaml
 services:
   app:
     image: ghcr.io/crestanij/momentum:main
+    env_file:
+      - .env
     ports:
-      - "${APP_PORT:-8080}:${PORT:-8080}"
-    environment:
-      PORT: "${PORT:-8080}"
-      APP_NAME: "${APP_NAME:-Momentum}"
-      APP_URL: "${APP_URL:-http://localhost:8080}"
-      APP_KEY: "${APP_KEY:?Set APP_KEY in .env}"
-      DB_CONNECTION: sqlite
-      DB_DATABASE: /data/database.sqlite
-      SESSION_DRIVER: database
-      SESSION_LIFETIME: "${SESSION_LIFETIME:-43200}"
-      SESSION_EXPIRE_ON_CLOSE: "false"
-      SESSION_SECURE_COOKIE: "${SESSION_SECURE_COOKIE:-}"
-      CF_ACCESS_ENABLED: "${CF_ACCESS_ENABLED:-false}"
-      CF_ACCESS_TEAM_DOMAIN: "${CF_ACCESS_TEAM_DOMAIN:-}"
-      CF_ACCESS_AUD: "${CF_ACCESS_AUD:-}"
+      - "${PORT:-8080}:${PORT:-8080}"
     volumes:
       - app_data:/data
       - app_storage:/var/www/html/storage/app
@@ -74,26 +69,20 @@ EOF
 
 #### 3. Generate an encryption key and create `.env`
 
-Every Laravel app needs a unique `APP_KEY` for encrypting sessions and cookies. Run these commands to generate one and create your `.env` file:
+First, generate a random `APP_KEY` and create your `.env` file. Replace `http://localhost:8080` with the actual IP or domain you will use to open Momentum (for example `http://192.168.1.50:8080` or `https://momentum.example.com`):
 
 ```bash
 APP_KEY="base64:$(openssl rand -base64 32)"
 
 cat <<EOF > .env
-APP_NAME=Momentum
-APP_URL=http://localhost:8080
-APP_PORT=8080
-PORT=8080
 APP_KEY=${APP_KEY}
+APP_URL=http://localhost:8080
+PORT=8080
 SESSION_LIFETIME=43200
-SESSION_SECURE_COOKIE=
-CF_ACCESS_ENABLED=false
-CF_ACCESS_TEAM_DOMAIN=
-CF_ACCESS_AUD=
 EOF
 ```
 
-> **Tip:** If you are accessing Momentum from another device on your home network or a domain name, update `APP_URL` in `.env` to match how you visit it (for example `http://192.168.1.50:8080` or `https://momentum.example.com`). If using HTTPS, set `SESSION_SECURE_COOKIE=true`.
+> **Optional settings:** If you are using HTTPS (for example via Cloudflare Tunnel) or Cloudflare Access Zero Trust, see the [`.env` Configuration Reference](#env-configuration-reference) below for `SESSION_SECURE_COOKIE` and `CF_ACCESS_*`.
 
 #### 4. Start Momentum
 
@@ -101,18 +90,18 @@ EOF
 docker compose up -d
 ```
 
-Docker will download the image, create the SQLite database inside the persistent `app_data` volume, run migrations automatically, and start the web server.
+Docker will download the image, create the SQLite database inside the persistent `app_data` volume, run database migrations automatically, and start the web server.
 
 #### 5. Verify it is running
 
-Check the container status and health endpoint:
+Check the container status and health endpoint (replace `8080` if you changed `PORT`):
 
 ```bash
 docker compose ps
 curl -f http://127.0.0.1:8080/up
 ```
 
-If everything is healthy, `curl` finishes with exit code `0` (empty `200 OK` response), and `docker compose ps` shows `(healthy)`.
+If everything is healthy, `curl` finishes with exit code `0` (an empty `200 OK` response), and `docker compose ps` shows `(healthy)`.
 
 #### 6. Open Momentum in your browser
 
@@ -122,7 +111,7 @@ Visit `http://<your-server-ip>:8080`, click **Sign up** to create your first use
 
 ### Option 2: Fresh Ubuntu Server (Docker Is NOT Installed Yet)
 
-These steps are tested for **Ubuntu Server 22.04 / 24.04 LTS** (`x86_64` or `ARM64` like Raspberry Pi).
+These steps are for **Ubuntu Server 22.04 / 24.04 LTS** (`x86_64` or `ARM64` such as Raspberry Pi).
 
 #### 1. Update Ubuntu and install prerequisites
 
@@ -167,7 +156,7 @@ docker compose version
 
 #### 5. Open the firewall port (if UFW is enabled)
 
-If you use Ubuntu's `ufw` firewall and want to access Momentum directly on your LAN (skip this if you are using Cloudflare Tunnel on the same host):
+If Ubuntu's `ufw` firewall is active and you want to access Momentum directly over your local network (skip this if you are using Cloudflare Tunnel on the same machine):
 
 ```bash
 sudo ufw status
@@ -177,7 +166,27 @@ sudo ufw allow 8080/tcp
 
 #### 6. Set up and start Momentum
 
-Now follow **Steps 1–6** from [Option 1: Docker Is Already Installed](#option-1-docker-is-already-installed) above (`mkdir -p ~/momentum`, create `compose.yaml` and `.env`, then run `docker compose up -d`).
+Now follow **Steps 1–6** from [Option 1: Docker Is Already Installed](#option-1-docker-is-already-installed) above.
+
+---
+
+## `.env` Configuration Reference
+
+All configuration lives in your `.env` file. You never need to copy these into `compose.yaml`.
+
+| Variable | Required? | Default | What It Does & What to Put |
+| :--- | :--- | :--- | :--- |
+| `APP_KEY` | **Yes** | *(none)* | Secret encryption key used by Laravel to encrypt sessions, cookies, and remember-me tokens. Keep it private and never change it after setup (changing it logs everyone out). Generate with `openssl rand -base64 32` prefixed by `base64:`. |
+| `APP_URL` | **Yes** | `http://localhost:8080` | The exact URL you type into your browser to reach Momentum (e.g. `http://192.168.1.50:8080` on LAN, or `https://momentum.example.com` behind HTTPS). Used for redirects and links. |
+| `PORT` | No | `8080` | The single setting controlling which port Momentum listens on (both on your server and inside the container). Change this one value to move Momentum to another port (e.g. `9090`). |
+| `APP_NAME` | No | `Momentum` | Display name shown in page titles. |
+| `SESSION_LIFETIME` | No | `43200` | How long (in **minutes**) users stay logged in before needing to sign in again. `43200` = **30 days** (`10080` = 7 days, `129600` = 90 days). |
+| `SESSION_SECURE_COOKIE` | No | *(blank)* | Set to `true` **only** when serving Momentum over `https://` (such as behind Cloudflare). Leave blank/unset if accessing over plain `http://` (e.g. `http://192.168.1.50:8080`), otherwise browsers will not save your login cookie! |
+| `CF_ACCESS_ENABLED` | No | `false` | Set to `true` **only** if you use **Cloudflare Access (Zero Trust)** in front of Momentum and want it to automatically sign users in via their Cloudflare Access JWT. Leave `false` to use Momentum's normal email/password login screen (even if you use Cloudflare Tunnel). |
+| `CF_ACCESS_TEAM_DOMAIN` | Only if `CF_ACCESS_ENABLED=true` | *(blank)* | Your Cloudflare Zero Trust team URL, e.g. `https://myteam.cloudflareaccess.com`. Found in Cloudflare Zero Trust Dashboard → **Settings → Custom Pages** (or Team Domain). |
+| `CF_ACCESS_AUD` | Only if `CF_ACCESS_ENABLED=true` | *(blank)* | The **Application Audience (AUD) Tag** for your Momentum app in Cloudflare Zero Trust (**Access → Applications → Momentum → Overview**). It is a long hex string used to verify that incoming login tokens were issued specifically for Momentum. |
+
+*(Internal container settings like `DB_CONNECTION=sqlite`, `DB_DATABASE=/data/database.sqlite`, `SESSION_DRIVER=database`, and `SESSION_EXPIRE_ON_CLOSE=false` are already pre-configured inside the Docker image and do not need to be added to `.env`.)*
 
 ---
 
@@ -185,15 +194,14 @@ Now follow **Steps 1–6** from [Option 1: Docker Is Already Installed](#option-
 
 ### Changing the Port (e.g., `8080` → `9090`)
 
-You do **not** need to rebuild anything to change the port. Edit `~/momentum/.env`:
+Edit just `PORT` (and `APP_URL` if it includes the port) in `~/momentum/.env`:
 
 ```env
-APP_PORT=9090
 PORT=9090
-APP_URL=http://localhost:9090
+APP_URL=http://192.168.1.50:9090
 ```
 
-Then recreate the container (your data is untouched):
+Then apply the change (your data stays intact):
 
 ```bash
 cd ~/momentum
@@ -202,7 +210,7 @@ docker compose up -d
 
 ### Updating to the Latest Version
 
-Whenever new updates are pushed to GitHub, GitHub Actions publishes an updated `ghcr.io/crestanij/momentum:main` image. To update your server:
+Whenever updates are pushed to GitHub, GitHub Actions publishes an updated `ghcr.io/crestanij/momentum:main` image. To update your server:
 
 ```bash
 cd ~/momentum
@@ -210,7 +218,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Your SQLite database and sessions live in the `app_data` volume (`/data`), so updates keep all your workouts, programmes, and logged-in sessions intact and automatically run any new database migrations.
+Your SQLite database and sessions live inside the persistent `app_data` volume (`/data`), so updates keep all workouts, programmes, and logged-in sessions intact and automatically run any new database migrations.
 
 ### Viewing Logs or Troubleshooting
 
@@ -236,9 +244,8 @@ docker compose exec app rm -f /tmp/momentum-backup.sqlite
 
 ## Cloudflare Proxy & Cloudflare Access (Optional)
 
-- **Standalone / Behind Reverse Proxy (`CF_ACCESS_ENABLED=false`):** Standard multi-user email/password login works out of the box and keeps users signed in for 30 days (`SESSION_LIFETIME=43200`).
-- **Behind Cloudflare Tunnel (`cloudflared`):** Point your tunnel service at `http://127.0.0.1:8080` (or `http://<container-name>:8080` on a shared Docker network), set `APP_URL=https://your-domain.com` and `SESSION_SECURE_COOKIE=true` in `.env`.
-- **With Cloudflare Access JWT SSO (`CF_ACCESS_ENABLED=true`):** Set `CF_ACCESS_TEAM_DOMAIN=https://<your-team>.cloudflareaccess.com` and `CF_ACCESS_AUD=<application-aud>` in `.env`. See [docs/deployment.md](docs/deployment.md) and [docs/architecture.md](docs/architecture.md) for full details.
+- **Cloudflare Tunnel without Access (`CF_ACCESS_ENABLED=false`):** Point your `cloudflared` tunnel service at `http://127.0.0.1:8080` (or `http://<container-name>:8080` on a shared Docker network), set `APP_URL=https://momentum.yourdomain.com` and `SESSION_SECURE_COOKIE=true` in `.env`, then run `docker compose up -d`. Users log in with Momentum's own accounts.
+- **Cloudflare Tunnel with Cloudflare Access SSO (`CF_ACCESS_ENABLED=true`):** Also add `CF_ACCESS_TEAM_DOMAIN` and `CF_ACCESS_AUD` to `.env`. Momentum verifies the `Cf-Access-Jwt-Assertion` RS256 token and signs users in automatically by email. See [docs/deployment.md](docs/deployment.md) and [docs/architecture.md](docs/architecture.md) for details.
 
 ---
 
