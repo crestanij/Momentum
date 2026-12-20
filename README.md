@@ -260,8 +260,8 @@ docker compose exec app rm -f /tmp/momentum-backup.sqlite
 For local development from source:
 
 ```bash
-git clone https://github.com/crestanij/Momentum.git
-cd Momentum
+git clone https://github.com/crestanij/momentum.git
+cd momentum
 composer install
 npm install
 cp .env.example .env
