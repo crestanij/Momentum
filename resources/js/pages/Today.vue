@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { exerciseTypeLabel, formatDuration, formatWeight, isTimedType } from '@/lib/momentum';
+import { exerciseTypeLabel, formatDuration, formatWeight, isTimedType, shiftIsoDate } from '@/lib/momentum';
 import type { BreadcrumbItem, ExerciseSummary, LoggedSet, Side } from '@/types';
 import ExerciseController from '@actions/App/Http/Controllers/ExerciseController';
 import ProgramController from '@actions/App/Http/Controllers/ProgramController';
@@ -27,7 +27,7 @@ import {
     Trash2,
     Trophy,
 } from '@lucide/vue';
-import { computed, reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 
 interface ScheduledItem {
     id: number;
@@ -67,6 +67,12 @@ const props = defineProps<{
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Today', href: today.url() }];
 
 const activeMode = ref<'program' | 'free'>(props.mode);
+watch(
+    () => props.mode,
+    (nextMode) => {
+        activeMode.value = nextMode;
+    },
+);
 const searchQuery = ref('');
 const typeFilter = ref<'all' | 'reps' | 'timed_hold' | 'stretch'>('all');
 const submittingKey = ref<string | null>(null);
@@ -86,9 +92,7 @@ function getDraft(key: string, defaultReps: number, defaultWeight: number, later
 }
 
 function shiftDate(days: number) {
-    const base = new Date(`${props.date}T12:00:00`);
-    base.setDate(base.getDate() + days);
-    const nextDate = base.toISOString().slice(0, 10);
+    const nextDate = shiftIsoDate(props.date, days);
     router.visit(today.url({ query: { date: nextDate, mode: activeMode.value } }), {
         preserveScroll: true,
     });

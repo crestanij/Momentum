@@ -21,7 +21,7 @@ class HistoryController extends Controller
 
         $monthStr = $request->string('month')->toString();
         $selectedMonth = preg_match('/^\d{4}-\d{2}$/', $monthStr)
-            ? CarbonImmutable::createFromFormat('Y-m', $monthStr)->startOfMonth()
+            ? CarbonImmutable::createFromFormat('!Y-m', $monthStr)->startOfMonth()
             : ($selectedDate ? $selectedDate->startOfMonth() : CarbonImmutable::today()->startOfMonth());
 
         $monthStart = $selectedMonth->startOfMonth()->format('Y-m-d');
@@ -39,7 +39,9 @@ class HistoryController extends Controller
         if ($selectedDate) {
             $logsQuery->whereDate('logged_for_date', $selectedDate->format('Y-m-d'));
         } else {
-            $logsQuery->whereBetween('logged_for_date', [$monthStart, $monthEnd]);
+            $logsQuery
+                ->whereDate('logged_for_date', '>=', $monthStart)
+                ->whereDate('logged_for_date', '<=', $monthEnd);
         }
 
         $logs = $logsQuery->get();
@@ -47,7 +49,8 @@ class HistoryController extends Controller
         // Active dates in the viewed month for calendar dots
         $activeDatesInMonth = WorkoutLog::query()
             ->where('user_id', $user->id)
-            ->whereBetween('logged_for_date', [$monthStart, $monthEnd])
+            ->whereDate('logged_for_date', '>=', $monthStart)
+            ->whereDate('logged_for_date', '<=', $monthEnd)
             ->selectRaw('DATE(logged_for_date) as d, COUNT(*) as sets_count')
             ->groupBy('d')
             ->orderBy('d')

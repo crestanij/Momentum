@@ -234,8 +234,8 @@ class DataTransferService
                             'days_of_week' => array_values(array_map('intval', $rawItem['days_of_week'] ?? [1])),
                             'sort_order' => (int) ($rawItem['sort_order'] ?? $idx),
                             'target_sets' => max(1, (int) ($rawItem['target_sets'] ?? 3)),
-                            'target_reps' => $rawItem['target_reps'] !== null ? (int) $rawItem['target_reps'] : null,
-                            'target_duration_seconds' => $rawItem['target_duration_seconds'] !== null ? (int) $rawItem['target_duration_seconds'] : null,
+                            'target_reps' => isset($rawItem['target_reps']) ? (int) $rawItem['target_reps'] : null,
+                            'target_duration_seconds' => isset($rawItem['target_duration_seconds']) ? (int) $rawItem['target_duration_seconds'] : null,
                             'target_weight_kg' => (float) ($rawItem['target_weight_kg'] ?? 0),
                         ]);
                     }
@@ -276,7 +276,7 @@ class DataTransferService
                 $side = in_array($rawLog['side'] ?? '', ['both', 'left', 'right'], true) ? $rawLog['side'] : 'both';
                 $setNumber = max(1, (int) ($rawLog['set_number'] ?? 1));
 
-                if (! $dryRun && $ex->exists) {
+                if ($ex->exists) {
                     $duplicate = WorkoutLog::query()
                         ->where('user_id', $user->id)
                         ->where('exercise_id', $ex->id)
@@ -290,7 +290,9 @@ class DataTransferService
                         $stats['logs_skipped']++;
                         continue;
                     }
+                }
 
+                if (! $dryRun && $ex->exists) {
                     WorkoutLog::create([
                         'user_id' => $user->id,
                         'exercise_id' => $ex->id,
@@ -351,17 +353,17 @@ class DataTransferService
             }
             $assoc = array_combine($columns, $row);
             $logs[] = [
-                'logged_for_date' => $assoc['date'] ?? now()->toDateString(),
-                'logged_at' => $assoc['logged_at'] ?: (($assoc['date'] ?? now()->toDateString()).' 12:00:00'),
+                'logged_for_date' => ($assoc['date'] ?? '') ?: now()->toDateString(),
+                'logged_at' => ($assoc['logged_at'] ?? '') ?: ((($assoc['date'] ?? '') ?: now()->toDateString()).' 12:00:00'),
                 'exercise_name' => $assoc['exercise'] ?? '',
-                'exercise_type' => $assoc['type'] ?? 'reps',
-                'exercise_laterality' => $assoc['laterality'] ?? 'bilateral',
-                'side' => $assoc['side'] ?? 'both',
-                'set_number' => (int) ($assoc['set_number'] ?: 1),
-                'reps' => $assoc['reps'] !== '' ? (int) $assoc['reps'] : null,
-                'duration_seconds' => $assoc['duration_seconds'] !== '' ? (int) $assoc['duration_seconds'] : null,
-                'weight_kg' => (float) ($assoc['weight_kg'] ?: 0),
-                'notes' => $assoc['notes'] ?: null,
+                'exercise_type' => ($assoc['type'] ?? '') ?: 'reps',
+                'exercise_laterality' => ($assoc['laterality'] ?? '') ?: 'bilateral',
+                'side' => ($assoc['side'] ?? '') ?: 'both',
+                'set_number' => (int) (($assoc['set_number'] ?? '') ?: 1),
+                'reps' => isset($assoc['reps']) && $assoc['reps'] !== '' ? (int) $assoc['reps'] : null,
+                'duration_seconds' => isset($assoc['duration_seconds']) && $assoc['duration_seconds'] !== '' ? (int) $assoc['duration_seconds'] : null,
+                'weight_kg' => (float) (($assoc['weight_kg'] ?? '') ?: 0),
+                'notes' => ($assoc['notes'] ?? '') ?: null,
             ];
         }
 

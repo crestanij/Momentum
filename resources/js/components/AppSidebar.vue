@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
-import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar';
 import type { NavItem, SharedData } from '@/types';
 import { today } from '@routes/index';
 import { index as adminUsersIndex } from '@routes/admin/users/index';
@@ -17,6 +17,13 @@ import AppLogo from './AppLogo.vue';
 
 const page = usePage<SharedData>();
 const isAdmin = computed(() => Boolean(page.props.auth?.user?.is_admin));
+const { isMobile, setOpenMobile } = useSidebar();
+
+const closeMobileNav = () => {
+    if (isMobile.value) {
+        setOpenMobile(false);
+    }
+};
 
 const adminNavItems: NavItem[] = [
     {
@@ -66,7 +73,7 @@ const mainNavItems: NavItem[] = [
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
-                        <Link :href="today.url()">
+                        <Link :href="today.url()" @click="closeMobileNav">
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>

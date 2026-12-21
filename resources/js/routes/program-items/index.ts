@@ -169,7 +169,7 @@ update.patch = (args: { programItem: number | { id: number } } | [programItem: n
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\ProgramController::destroy
- * @see app/Http/Controllers/ProgramController.php:135
+ * @see app/Http/Controllers/ProgramController.php:138
  * @route '/program-items/{programItem}'
  */
 export const destroy = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -184,7 +184,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\ProgramController::destroy
- * @see app/Http/Controllers/ProgramController.php:135
+ * @see app/Http/Controllers/ProgramController.php:138
  * @route '/program-items/{programItem}'
  */
 destroy.url = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -217,7 +217,7 @@ destroy.url = (args: { programItem: number | { id: number } } | [programItem: nu
 
 /**
 * @see \App\Http\Controllers\ProgramController::destroy
- * @see app/Http/Controllers/ProgramController.php:135
+ * @see app/Http/Controllers/ProgramController.php:138
  * @route '/program-items/{programItem}'
  */
 destroy.delete = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -227,7 +227,7 @@ destroy.delete = (args: { programItem: number | { id: number } } | [programItem:
 
     /**
 * @see \App\Http\Controllers\ProgramController::destroy
- * @see app/Http/Controllers/ProgramController.php:135
+ * @see app/Http/Controllers/ProgramController.php:138
  * @route '/program-items/{programItem}'
  */
     const destroyForm = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -242,7 +242,7 @@ destroy.delete = (args: { programItem: number | { id: number } } | [programItem:
 
             /**
 * @see \App\Http\Controllers\ProgramController::destroy
- * @see app/Http/Controllers/ProgramController.php:135
+ * @see app/Http/Controllers/ProgramController.php:138
  * @route '/program-items/{programItem}'
  */
         destroyForm.delete = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

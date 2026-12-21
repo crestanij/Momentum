@@ -1,4 +1,4 @@
-const CACHE_NAME = 'momentum-shell-v2';
+const CACHE_NAME = 'momentum-shell-v3';
 const PRECACHE_URLS = ['/offline.html', '/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {

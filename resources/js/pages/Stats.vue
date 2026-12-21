@@ -358,7 +358,7 @@ function onHeatmapClick(params: unknown) {
                 <div v-if="exercises.length > 0 && stats" class="flex flex-wrap items-center gap-2">
                     <select
                         :value="stats.exercise.id"
-                        class="min-h-11 rounded-lg border border-input bg-background px-3 text-sm font-medium"
+                        class="h-11 rounded-lg border border-input bg-background px-3 py-2 text-sm font-medium"
                         @change="reloadWith({ exercise_id: Number(($event.target as HTMLSelectElement).value), side: 'combined' })"
                     >
                         <option v-for="ex in exercises" :key="ex.id" :value="ex.id">
@@ -557,7 +557,7 @@ function onHeatmapClick(params: unknown) {
                                 </Button>
                                 <select
                                     :value="stats.daily_bars.month"
-                                    class="min-h-10 rounded-md border border-input bg-background px-2.5 text-sm"
+                                    class="h-10 rounded-md border border-input bg-background px-2.5 py-1.5 text-sm"
                                     @change="reloadWith({ bar_month: ($event.target as HTMLSelectElement).value })"
                                 >
                                     <option v-for="m in stats.available_months" :key="m" :value="m">{{ m }}</option>

@@ -255,7 +255,7 @@ class InsightsService
             'summary' => [
                 'total_sets_30d' => $logs->filter(fn (WorkoutLog $l) => $l->logged_for_date->gte($thirtyDaysAgo))->count(),
                 'pbs_30d' => $logs->filter(fn (WorkoutLog $l) => $l->logged_for_date->gte($thirtyDaysAgo) && $l->is_pb)->count(),
-                'active_days_30d' => $logs->filter(fn (WorkoutLog $l) => $l->logged_for_date->gte($thirtyDaysAgo))
+                'active_days_30d' => $logs->toBase()->filter(fn (WorkoutLog $l) => $l->logged_for_date->gte($thirtyDaysAgo))
                     ->map(fn (WorkoutLog $l) => $l->logged_for_date->format('Y-m-d'))
                     ->unique()
                     ->count(),

@@ -21,7 +21,7 @@ class StatsController extends Controller
             })
             ->orderBy('is_archived')
             ->orderBy('name')
-            ->get(['id', 'name', 'type', 'laterality', 'is_archived']);
+            ->get(['id', 'name', 'type', 'laterality', 'default_weight_kg', 'is_archived']);
 
         $selectedExercise = null;
         $requestedId = $request->integer('exercise_id');

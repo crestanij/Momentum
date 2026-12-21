@@ -13,7 +13,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { exerciseTypeLabel, formatDuration, formatWeight, isTimedType } from '@/lib/momentum';
+import { exerciseTypeLabel, formatDuration, formatWeight, isTimedType, localTodayIso } from '@/lib/momentum';
 import type { BreadcrumbItem, ExerciseSummary, LoggedSet, Side } from '@/types';
 import DataTransferController from '@actions/App/Http/Controllers/DataTransferController';
 import WorkoutLogController from '@actions/App/Http/Controllers/WorkoutLogController';
@@ -115,7 +115,7 @@ function deleteSet(logId: number) {
 const backfillOpen = ref(false);
 const backfillForm = useForm({
     exercise_id: props.exercises[0]?.id ?? 0,
-    logged_for_date: props.selectedDate ?? new Date().toISOString().slice(0, 10),
+    logged_for_date: props.selectedDate ?? localTodayIso(),
     side: 'both' as Side,
     reps: 10,
     duration_seconds: 30,
@@ -127,7 +127,7 @@ const backfillExercise = computed(() => props.exercises.find((e) => e.id === Num
 function openBackfill() {
     const first = props.exercises[0];
     backfillForm.exercise_id = first?.id ?? 0;
-    backfillForm.logged_for_date = props.selectedDate ?? new Date().toISOString().slice(0, 10);
+    backfillForm.logged_for_date = props.selectedDate ?? localTodayIso();
     backfillForm.side = first?.laterality === 'unilateral' ? 'left' : 'both';
     backfillForm.weight_kg = first?.default_weight_kg ?? 0;
     backfillOpen.value = true;

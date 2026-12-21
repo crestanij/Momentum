@@ -12,7 +12,8 @@ const appName = import.meta.env.VITE_APP_NAME || 'Momentum';
 router.on('invalid', (event) => {
     const status = event.detail.response?.status;
     const headers = event.detail.response?.headers as Record<string, string> | undefined;
-    if (status === 401 || status === 403 || status === 302 || !headers?.['x-inertia']) {
+    const isAuthOrAccessInterstitial = status === 401 || status === 403 || status === 302 || (status === 200 && !headers?.['x-inertia']);
+    if (isAuthOrAccessInterstitial) {
         event.preventDefault();
         window.location.reload();
     }

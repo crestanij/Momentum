@@ -43,6 +43,20 @@ export function getSidePbLabel(pbs: ExercisePbs | undefined, side: Side): string
     return pbs?.[side]?.headline_label ?? null;
 }
 
+export function localTodayIso(): string {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+}
+
+export function shiftIsoDate(isoDate: string, days: number): string {
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const shifted = new Date(Date.UTC(y, m - 1, d + days));
+    return shifted.toISOString().slice(0, 10);
+}
+
 export const ISO_WEEKDAYS: { value: number; short: string; full: string }[] = [
     { value: 1, short: 'Mon', full: 'Monday' },
     { value: 2, short: 'Tue', full: 'Tuesday' },

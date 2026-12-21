@@ -48,6 +48,7 @@ class StatsService
         $kpis = $this->buildKpis($user, $exercise, $filteredLogs, $worm['monthly_totals'], $currentMonthKey, $today);
 
         $availableMonths = $allLogs
+            ->toBase()
             ->map(fn (WorkoutLog $log) => $log->logged_for_date->format('Y-m'))
             ->push($currentMonthKey)
             ->unique()
@@ -146,7 +147,7 @@ class StatsService
         $monthlyTotals = [];
 
         foreach ($byMonthDay as $monthKey => $daysMap) {
-            $monthDate = CarbonImmutable::createFromFormat('Y-m', $monthKey)->startOfMonth();
+            $monthDate = CarbonImmutable::createFromFormat('!Y-m', $monthKey)->startOfMonth();
             $isCurrent = $monthKey === $currentMonthKey;
             $limitDay = $isCurrent ? $today->day : $monthDate->daysInMonth;
 
@@ -235,7 +236,7 @@ class StatsService
         }
 
         $sideMultiplier = 1;
-        if ($exercise->isUnilateral() && in_array($sideFilter, ['combined', 'split'], true)) {
+        if ($exercise->isUnilateral() && $sideFilter === 'combined') {
             $sideMultiplier = 2;
         }
 
@@ -278,7 +279,7 @@ class StatsService
         string $monthKey,
         string $metric,
     ): array {
-        $monthDate = CarbonImmutable::createFromFormat('Y-m', $monthKey)->startOfMonth();
+        $monthDate = CarbonImmutable::createFromFormat('!Y-m', $monthKey)->startOfMonth();
         $daysInMonth = $monthDate->daysInMonth;
 
         $left = array_fill(1, $daysInMonth, 0.0);
@@ -366,19 +367,21 @@ class StatsService
         $bestMonthKey = null;
         $bestMonthTotal = 0.0;
         foreach ($monthlyTotals as $monthKey => $total) {
-            if ($total >= $bestMonthTotal) {
+            if ($total > 0 && $total >= $bestMonthTotal) {
                 $bestMonthTotal = $total;
                 $bestMonthKey = $monthKey;
             }
         }
 
         $sessionsThisMonth = $filteredLogs
+            ->toBase()
             ->filter(fn (WorkoutLog $log) => $log->logged_for_date->format('Y-m') === $currentMonthKey)
             ->map(fn (WorkoutLog $log) => $log->logged_for_date->format('Y-m-d'))
             ->unique()
             ->count();
 
         $allSessions = $filteredLogs
+            ->toBase()
             ->map(fn (WorkoutLog $log) => $log->logged_for_date->format('Y-m-d'))
             ->unique()
             ->count();
@@ -390,7 +393,7 @@ class StatsService
             'current_month_total' => $currentMonthTotal,
             'best_month' => $bestMonthKey ? [
                 'month' => $bestMonthKey,
-                'label' => CarbonImmutable::createFromFormat('Y-m', $bestMonthKey)->format('M Y'),
+                'label' => CarbonImmutable::createFromFormat('!Y-m', $bestMonthKey)->format('M Y'),
                 'total' => $bestMonthTotal,
             ] : null,
             'sessions_this_month' => $sessionsThisMonth,

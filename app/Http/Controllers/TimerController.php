@@ -66,6 +66,11 @@ class TimerController extends Controller
             ])
             ->all();
 
+        $requestedReturnTo = $request->string('return_to')->toString();
+        $returnTo = (str_starts_with($requestedReturnTo, '/') && ! str_starts_with($requestedReturnTo, '//'))
+            ? $requestedReturnTo
+            : '/today';
+
         return Inertia::render('Timer', [
             'exercise' => [
                 'id' => $exercise->id,
@@ -80,7 +85,7 @@ class TimerController extends Controller
             'date' => $targetDate,
             'pbs' => $pbService->getExercisePbs($user, $exercise),
             'loggedToday' => $loggedToday,
-            'returnTo' => $request->string('return_to')->toString() ?: '/today',
+            'returnTo' => $returnTo,
         ]);
     }
 }

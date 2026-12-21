@@ -190,5 +190,91 @@ class MomentumTest extends TestCase
         $executed = $transfer->importJson($secondUser, $backup, dryRun: false);
         $this->assertSame(1, $executed['logs_imported']);
         $this->assertSame(1, WorkoutLog::where('user_id', $secondUser->id)->count());
+
+        // Second dry-run preview should report the duplicate as skipped
+        $duplicateDryRun = $transfer->importJson($secondUser, $backup, dryRun: true);
+        $this->assertSame(0, $duplicateDryRun['logs_imported']);
+        $this->assertSame(1, $duplicateDryRun['logs_skipped']);
+    }
+
+    public function test_stats_and_history_handle_short_months_on_day_31_and_last_day_of_month(): void
+    {
+        $this->travelTo(\Carbon\CarbonImmutable::parse('2026-03-31 12:00:00'));
+
+        $user = User::factory()->create();
+        $ex = Exercise::create([
+            'user_id' => $user->id,
+            'name' => 'Dead Bug',
+            'type' => Exercise::TYPE_REPS,
+            'laterality' => Exercise::LATERALITY_BILATERAL,
+            'default_weight_kg' => 5,
+        ]);
+
+        // Zero logs: best_month should be null
+        $emptyStats = app(StatsService::class)->getExerciseStats($user, $ex, barMonth: '2026-02');
+        $this->assertNull($emptyStats['kpis']['best_month']);
+        $this->assertSame('February 2026', $emptyStats['daily_bars']['label']);
+        $this->assertCount(28, $emptyStats['daily_bars']['days']);
+
+        // Log on Feb 28 (last day of month)
+        WorkoutLog::create([
+            'user_id' => $user->id,
+            'exercise_id' => $ex->id,
+            'logged_for_date' => '2026-02-28',
+            'logged_at' => '2026-02-28 18:00:00',
+            'side' => 'both',
+            'set_number' => 1,
+            'reps' => 15,
+            'weight_kg' => 5,
+            'is_pb' => true,
+        ]);
+
+        $response = $this->actingAs($user)->get('/history?month=2026-02');
+        $response->assertOk();
+        $props = $response->original->getData()['page']['props'];
+        $this->assertSame('February 2026', $props['selectedMonthLabel']);
+        $this->assertArrayHasKey('2026-02-28', $props['activeDatesInMonth']);
+        $this->assertCount(1, $props['days']);
+    }
+
+    public function test_program_item_update_preserves_sort_order_and_timer_sanitizes_return_to(): void
+    {
+        $user = User::factory()->create();
+        $ex = Exercise::create([
+            'user_id' => $user->id,
+            'name' => 'Plank',
+            'type' => Exercise::TYPE_TIMED_HOLD,
+            'laterality' => Exercise::LATERALITY_BILATERAL,
+            'default_weight_kg' => 0,
+        ]);
+
+        $program = Program::create([
+            'user_id' => $user->id,
+            'name' => 'Core',
+            'is_active' => true,
+        ]);
+
+        $item = $program->items()->create([
+            'exercise_id' => $ex->id,
+            'days_of_week' => [1, 3, 5],
+            'sort_order' => 4,
+            'target_sets' => 3,
+            'target_duration_seconds' => 45,
+            'target_weight_kg' => 0,
+        ]);
+
+        $this->actingAs($user)->patch("/program-items/{$item->id}", [
+            'exercise_id' => $ex->id,
+            'days_of_week' => [1, 3, 5],
+            'target_sets' => 4,
+            'target_duration_seconds' => 60,
+            'target_weight_kg' => 0,
+        ])->assertRedirect();
+
+        $this->assertSame(4, $item->fresh()->sort_order);
+
+        $timerResponse = $this->actingAs($user)->get("/timer/{$ex->id}?return_to=https://evil.example/phish");
+        $timerResponse->assertOk();
+        $this->assertSame('/today', $timerResponse->original->getData()['page']['props']['returnTo']);
     }
 }

@@ -127,7 +127,10 @@ class ProgramController extends Controller
         abort_unless($programItem->program->user_id === $request->user()->id, 403);
 
         $validated = $this->validateItem($request, $request->user()->id);
-        $programItem->update($validated);
+        $programItem->update([
+            ...$validated,
+            'sort_order' => $validated['sort_order'] ?? $programItem->sort_order,
+        ]);
 
         return back()->with('status', 'Programme target updated.');
     }
@@ -176,7 +179,7 @@ class ProgramController extends Controller
             'target_reps' => $exercise->isTimed() ? null : (int) $validated['target_reps'],
             'target_duration_seconds' => $exercise->isTimed() ? (int) $validated['target_duration_seconds'] : null,
             'target_weight_kg' => (float) ($validated['target_weight_kg'] ?? 0),
-            'sort_order' => $validated['sort_order'] ?? 0,
+            'sort_order' => $validated['sort_order'] ?? null,
         ];
     }
 }
