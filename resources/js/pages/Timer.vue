@@ -2,6 +2,7 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useAppearance } from '@/composables/useAppearance';
 import { exerciseTypeLabel, formatDuration, formatWeight, weightKey } from '@/lib/momentum';
 import type { ExercisePbs, ExerciseSummary, Side } from '@/types';
 import WorkoutLogController from '@actions/App/Http/Controllers/WorkoutLogController';
@@ -35,6 +36,8 @@ const props = defineProps<{
     loggedToday: TodaySet[];
     returnTo: string;
 }>();
+
+const { isConceptA } = useAppearance();
 
 type TimerPhase = 'idle' | 'prep' | 'running' | 'stopped';
 
@@ -305,13 +308,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="relative flex min-h-dvh flex-col justify-between overflow-hidden bg-neutral-950 px-4 py-4 text-neutral-50 sm:px-6 sm:py-6">
+    <div class="relative flex min-h-dvh flex-col justify-between overflow-hidden bg-background px-4 py-4 text-foreground sm:px-6 sm:py-6">
         <Head :title="`Timer · ${exercise.name}`" />
 
-        <!-- Subtle ambient celebration aura -->
+        <!-- Subtle ambient celebration / Concept A aura -->
         <div
             v-if="pbCelebrated && phase === 'running'"
             class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.22),transparent_65%)] animate-pulse"
+        />
+        <div
+            v-else-if="isConceptA"
+            class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(16,185,129,0.09),transparent_58%)] dark:bg-[radial-gradient(circle_at_50%_42%,rgba(16,185,129,0.14),transparent_58%)]"
         />
 
         <!-- Top Bar -->
@@ -319,7 +326,7 @@ onBeforeUnmount(() => {
             <Button
                 type="button"
                 variant="ghost"
-                class="min-h-11 gap-2 text-neutral-300 hover:bg-neutral-800 hover:text-white"
+                class="min-h-11 gap-2 text-muted-foreground hover:text-foreground"
                 @click="handleExit"
             >
                 <ArrowLeft class="size-5" />
@@ -329,8 +336,8 @@ onBeforeUnmount(() => {
             <div class="flex items-center gap-2">
                 <button
                     type="button"
-                    class="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-neutral-800 bg-neutral-900 px-3 text-xs font-medium text-neutral-300"
-                    :class="prepEnabled ? 'border-emerald-500/40 text-emerald-300' : ''"
+                    class="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-medium text-muted-foreground transition-colors"
+                    :class="prepEnabled ? 'border-emerald-500/40 text-emerald-600 dark:text-emerald-300' : ''"
                     @click="prepEnabled = !prepEnabled"
                     :disabled="phase === 'running' || phase === 'prep'"
                 >
@@ -339,12 +346,12 @@ onBeforeUnmount(() => {
                 </button>
                 <button
                     type="button"
-                    class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-neutral-800 bg-neutral-900 text-neutral-300"
+                    class="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors"
                     @click="soundEnabled = !soundEnabled"
                     title="Toggle timer sound"
                 >
-                    <Volume2 v-if="soundEnabled" class="size-4 text-emerald-400" />
-                    <VolumeX v-else class="size-4 text-neutral-500" />
+                    <Volume2 v-if="soundEnabled" class="size-4 text-emerald-500 dark:text-emerald-400" />
+                    <VolumeX v-else class="size-4 text-muted-foreground" />
                 </button>
             </div>
         </header>
@@ -354,24 +361,24 @@ onBeforeUnmount(() => {
             <!-- Exercise Title & Set / Side Pills -->
             <div class="text-center">
                 <div class="flex flex-wrap items-center justify-center gap-2">
-                    <Badge class="bg-neutral-800 text-neutral-200">{{ exerciseTypeLabel(exercise.type) }}</Badge>
-                    <Badge class="bg-emerald-500/15 text-emerald-300">
+                    <Badge variant="secondary">{{ exerciseTypeLabel(exercise.type) }}</Badge>
+                    <Badge class="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
                         Set {{ currentSetNumber }}{{ programItem ? ` of ${programItem.target_sets}` : '' }}
                     </Badge>
-                    <Badge v-if="wakeLockActive" class="bg-sky-500/15 text-sky-300">Screen Awake</Badge>
+                    <Badge v-if="wakeLockActive" class="bg-sky-500/15 text-sky-700 dark:text-sky-300">Screen Awake</Badge>
                 </div>
 
                 <h1 class="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{{ exercise.name }}</h1>
-                <p v-if="programItem" class="mt-0.5 text-xs text-neutral-400">{{ programItem.program_name }}</p>
+                <p v-if="programItem" class="mt-0.5 text-xs text-muted-foreground">{{ programItem.program_name }}</p>
             </div>
 
             <!-- Unilateral Side Switcher -->
-            <div v-if="exercise.laterality === 'unilateral'" class="grid grid-cols-2 gap-2 rounded-xl border border-neutral-800 bg-neutral-900 p-1">
+            <div v-if="exercise.laterality === 'unilateral'" class="grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-1">
                 <button
                     type="button"
                     :disabled="phase === 'running' || phase === 'prep'"
                     class="min-h-11 rounded-lg px-6 text-sm font-semibold transition-all disabled:opacity-60"
-                    :class="side === 'left' ? 'bg-emerald-600 text-white shadow' : 'text-neutral-400 hover:text-white'"
+                    :class="side === 'left' ? 'bg-emerald-600 text-white shadow' : 'text-muted-foreground hover:text-foreground'"
                     @click="side = 'left'"
                 >
                     LEFT SIDE
@@ -380,7 +387,7 @@ onBeforeUnmount(() => {
                     type="button"
                     :disabled="phase === 'running' || phase === 'prep'"
                     class="min-h-11 rounded-lg px-6 text-sm font-semibold transition-all disabled:opacity-60"
-                    :class="side === 'right' ? 'bg-emerald-600 text-white shadow' : 'text-neutral-400 hover:text-white'"
+                    :class="side === 'right' ? 'bg-emerald-600 text-white shadow' : 'text-muted-foreground hover:text-foreground'"
                     @click="side = 'right'"
                 >
                     RIGHT SIDE
@@ -391,13 +398,13 @@ onBeforeUnmount(() => {
             <div class="grid w-full max-w-md grid-cols-2 gap-3">
                 <div
                     class="rounded-xl border p-3 text-center transition-colors"
-                    :class="targetHit ? 'border-emerald-500/60 bg-emerald-500/15' : 'border-neutral-800 bg-neutral-900/80'"
+                    :class="targetHit ? 'border-emerald-500/60 bg-emerald-500/15' : 'border-border bg-card/85'"
                 >
-                    <p class="text-[11px] font-medium uppercase tracking-wider text-neutral-400">Program Target</p>
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Program Target</p>
                     <p class="mt-1 text-xl font-bold tabular-nums">
                         {{ targetSeconds > 0 ? formatDuration(targetSeconds) : 'Free Hold' }}
                     </p>
-                    <p class="mt-0.5 text-xs text-neutral-400">Load: {{ formatWeight(weightKg) }}</p>
+                    <p class="mt-0.5 text-xs text-muted-foreground">Load: {{ formatWeight(weightKg) }}</p>
                 </div>
 
                 <div
@@ -407,17 +414,17 @@ onBeforeUnmount(() => {
                             ? 'border-amber-400 bg-amber-500/20'
                             : inPbCountdown
                               ? 'border-amber-500/70 bg-amber-500/10'
-                              : 'border-neutral-800 bg-neutral-900/80'
+                              : 'border-border bg-card/85'
                     "
                 >
-                    <p class="flex items-center justify-center gap-1 text-[11px] font-medium uppercase tracking-wider text-amber-400">
+                    <p class="flex items-center justify-center gap-1 text-[11px] font-medium uppercase tracking-wider text-amber-600 dark:text-amber-400">
                         <Trophy class="size-3.5" />
                         {{ exercise.laterality === 'unilateral' ? `${side} PB` : 'Exercise PB' }}
                     </p>
                     <p class="mt-1 text-xl font-bold tabular-nums">
                         {{ activePbSeconds > 0 ? formatDuration(activePbSeconds) : 'No PB Yet' }}
                     </p>
-                    <p class="mt-0.5 text-xs text-neutral-400">
+                    <p class="mt-0.5 text-xs text-muted-foreground">
                         <template v-if="activePbSeconds > 0">At {{ formatWeight(weightKg) }}</template>
                         <template v-else-if="overallSidePbSeconds > 0">
                             Best overall: {{ formatDuration(overallSidePbSeconds) }}
@@ -431,21 +438,21 @@ onBeforeUnmount(() => {
             <div class="flex min-h-12 items-center justify-center">
                 <div
                     v-if="phase === 'running' && surpassedPb"
-                    class="flex items-center gap-2 rounded-full border border-amber-400 bg-amber-500/20 px-5 py-2 text-sm font-bold text-amber-300 shadow-lg shadow-amber-500/20 animate-bounce"
+                    class="flex items-center gap-2 rounded-full border border-amber-400 bg-amber-500/20 px-5 py-2 text-sm font-bold text-amber-700 shadow-lg shadow-amber-500/20 animate-bounce dark:text-amber-300"
                 >
-                    <Sparkles class="size-4 text-amber-300" />
+                    <Sparkles class="size-4 text-amber-500 dark:text-amber-300" />
                     <span>NEW PB! +{{ formatDuration(overPbSeconds) }} OVER</span>
                 </div>
                 <div
                     v-else-if="inPbCountdown"
-                    class="flex items-center gap-2 rounded-full border border-amber-500/70 bg-amber-500/15 px-5 py-2 text-sm font-bold text-amber-300 animate-pulse"
+                    class="flex items-center gap-2 rounded-full border border-amber-500/70 bg-amber-500/15 px-5 py-2 text-sm font-bold text-amber-700 animate-pulse dark:text-amber-300"
                 >
-                    <Flame class="size-4 text-amber-400" />
+                    <Flame class="size-4 text-amber-500 dark:text-amber-400" />
                     <span class="tabular-nums">PB IN {{ secondsToPb }}s — HOLD STEADY!</span>
                 </div>
                 <div
                     v-else-if="phase === 'running' && targetHit"
-                    class="flex items-center gap-2 rounded-full border border-emerald-500/50 bg-emerald-500/15 px-4 py-1.5 text-xs font-semibold text-emerald-300"
+                    class="flex items-center gap-2 rounded-full border border-emerald-500/50 bg-emerald-500/15 px-4 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300"
                 >
                     <Check class="size-4" />
                     Target Reached — Keep Going!
@@ -453,7 +460,14 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- Concentric Dual-Ring Visual Timer -->
-            <div class="relative flex items-center justify-center">
+            <div
+                class="relative flex items-center justify-center transition-all"
+                :class="
+                    isConceptA
+                        ? 'rounded-3xl border border-border/70 bg-card/80 p-5 shadow-xl backdrop-blur-md sm:p-7'
+                        : ''
+                "
+            >
                 <svg class="size-72 -rotate-90 sm:size-80" viewBox="0 0 300 300">
                     <!-- Outer Track (Program Target) -->
                     <circle
@@ -463,7 +477,7 @@ onBeforeUnmount(() => {
                         fill="none"
                         stroke="currentColor"
                         stroke-width="12"
-                        class="text-neutral-800"
+                        class="text-neutral-200 dark:text-neutral-800"
                     />
                     <circle
                         cx="150"
@@ -476,7 +490,7 @@ onBeforeUnmount(() => {
                         :stroke-dasharray="outerCircumference"
                         :stroke-dashoffset="outerCircumference * (1 - outerProgress)"
                         class="transition-[stroke-dashoffset,color] duration-150"
-                        :class="targetHit ? 'text-emerald-400' : 'text-emerald-500'"
+                        :class="targetHit ? 'text-emerald-500 dark:text-emerald-400' : 'text-emerald-500'"
                     />
 
                     <!-- Inner Track (PB Pace) -->
@@ -487,7 +501,7 @@ onBeforeUnmount(() => {
                         fill="none"
                         stroke="currentColor"
                         stroke-width="8"
-                        class="text-neutral-900"
+                        class="text-neutral-100 dark:text-neutral-900"
                     />
                     <circle
                         v-if="activePbSeconds > 0"
@@ -503,10 +517,10 @@ onBeforeUnmount(() => {
                         class="transition-[stroke-dashoffset,color] duration-150"
                         :class="
                             surpassedPb && phase === 'running'
-                                ? 'text-amber-300 drop-shadow-[0_0_10px_rgba(252,211,77,0.8)]'
+                                ? 'text-amber-400 drop-shadow-[0_0_10px_rgba(252,211,77,0.8)] dark:text-amber-300'
                                 : inPbCountdown
-                                  ? 'text-amber-400'
-                                  : 'text-amber-500/60'
+                                  ? 'text-amber-500 dark:text-amber-400'
+                                  : 'text-amber-500/65'
                         "
                     />
                 </svg>
@@ -514,28 +528,28 @@ onBeforeUnmount(() => {
                 <!-- Center Clock / Prep Readout -->
                 <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
                     <template v-if="phase === 'prep'">
-                        <span class="text-xs font-semibold uppercase tracking-widest text-amber-400">Get In Position</span>
-                        <span class="mt-1 text-7xl font-black tabular-nums text-white">{{ prepSecondsLeft }}</span>
+                        <span class="text-xs font-semibold uppercase tracking-widest text-amber-500 dark:text-amber-400">Get In Position</span>
+                        <span class="mt-1 text-7xl font-black tabular-nums text-foreground">{{ prepSecondsLeft }}</span>
                     </template>
                     <template v-else>
                         <span class="font-mono text-5xl font-bold tracking-tight tabular-nums sm:text-6xl">
                             {{ formattedClock }}
                         </span>
-                        <span class="mt-2 text-xs uppercase tracking-widest text-neutral-400">
-                            {{ phase === 'running' ? 'Holding' : phase === 'stopped' ? 'Stopped (-1s applied)' : 'Ready' }}
+                        <span class="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
+                            {{ phase === 'running' ? 'Holding' : phase === 'stopped' ? 'Stopped (-1s applied)' : isConceptA && activePbSeconds > 0 ? 'PB Pace Ready' : 'Ready' }}
                         </span>
                     </template>
                 </div>
             </div>
 
             <!-- Weight Override Bar (when idle) -->
-            <div v-if="phase === 'idle'" class="flex items-center gap-2 rounded-xl border border-neutral-800 bg-neutral-900 px-3 py-2">
-                <span class="text-xs font-medium text-neutral-400">Weight (kg):</span>
+            <div v-if="phase === 'idle'" class="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2">
+                <span class="text-xs font-medium text-muted-foreground">Weight (kg):</span>
                 <Button
                     type="button"
                     size="icon"
                     variant="ghost"
-                    class="min-h-10 min-w-10 text-neutral-200 hover:bg-neutral-800"
+                    class="min-h-10 min-w-10"
                     @click="weightKg = Math.max(0, Number((weightKg - 2.5).toFixed(2)))"
                 >
                     <Minus class="size-4" />
@@ -545,20 +559,20 @@ onBeforeUnmount(() => {
                     type="number"
                     min="0"
                     step="0.5"
-                    class="h-10 w-20 border-neutral-700 bg-neutral-950 text-center font-semibold text-white tabular-nums"
+                    class="h-10 w-20 text-center font-semibold tabular-nums"
                 />
                 <Button
                     type="button"
                     size="icon"
                     variant="ghost"
-                    class="min-h-10 min-w-10 text-neutral-200 hover:bg-neutral-800"
+                    class="min-h-10 min-w-10"
                     @click="weightKg = Number((weightKg + 2.5).toFixed(2))"
                 >
                     <Plus class="size-4" />
                 </Button>
                 <button
                     type="button"
-                    class="ml-1 text-xs font-medium text-neutral-400 underline hover:text-white"
+                    class="ml-1 text-xs font-medium text-muted-foreground underline hover:text-foreground"
                     @click="weightKg = 0"
                 >
                     BW
@@ -589,10 +603,10 @@ onBeforeUnmount(() => {
                 </Button>
             </div>
 
-            <div v-else class="space-y-3 rounded-2xl border border-neutral-800 bg-neutral-900 p-4">
+            <div v-else class="space-y-3 rounded-2xl border border-border bg-card p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <p class="text-xs font-medium uppercase tracking-wider text-neutral-400">
+                        <p class="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                             Recorded Duration (-1s reaction offset)
                         </p>
                         <div class="mt-1 flex items-center gap-2">
@@ -600,7 +614,7 @@ onBeforeUnmount(() => {
                                 type="button"
                                 size="icon"
                                 variant="outline"
-                                class="min-h-11 min-w-11 border-neutral-700 bg-neutral-950 text-white"
+                                class="min-h-11 min-w-11"
                                 @click="adjustedSeconds = Math.max(1, adjustedSeconds - 1)"
                             >
                                 <Minus class="size-4" />
@@ -612,7 +626,7 @@ onBeforeUnmount(() => {
                                 type="button"
                                 size="icon"
                                 variant="outline"
-                                class="min-h-11 min-w-11 border-neutral-700 bg-neutral-950 text-white"
+                                class="min-h-11 min-w-11"
                                 @click="adjustedSeconds++"
                             >
                                 <Plus class="size-4" />
@@ -629,7 +643,7 @@ onBeforeUnmount(() => {
                     <Button
                         type="button"
                         variant="outline"
-                        class="min-h-12 border-neutral-700 bg-neutral-950 text-neutral-200 hover:bg-neutral-800"
+                        class="min-h-12"
                         @click="resetTimer"
                     >
                         <RotateCcw class="mr-2 size-4" />

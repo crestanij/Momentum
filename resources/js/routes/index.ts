@@ -344,7 +344,8 @@ dashboard.options = (options?: RouteQueryOptions): RouteDefinition<'options'> =>
     
     dashboard.form = dashboardForm
 /**
- * @see routes/settings.php:18
+* @see \App\Http\Controllers\Settings\AppearanceController::appearance
+ * @see app/Http/Controllers/Settings/AppearanceController.php:17
  * @route '/settings/appearance'
  */
 export const appearance = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -358,7 +359,8 @@ appearance.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see routes/settings.php:18
+* @see \App\Http\Controllers\Settings\AppearanceController::appearance
+ * @see app/Http/Controllers/Settings/AppearanceController.php:17
  * @route '/settings/appearance'
  */
 appearance.url = (options?: RouteQueryOptions) => {
@@ -366,7 +368,8 @@ appearance.url = (options?: RouteQueryOptions) => {
 }
 
 /**
- * @see routes/settings.php:18
+* @see \App\Http\Controllers\Settings\AppearanceController::appearance
+ * @see app/Http/Controllers/Settings/AppearanceController.php:17
  * @route '/settings/appearance'
  */
 appearance.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -374,7 +377,8 @@ appearance.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     method: 'get',
 })
 /**
- * @see routes/settings.php:18
+* @see \App\Http\Controllers\Settings\AppearanceController::appearance
+ * @see app/Http/Controllers/Settings/AppearanceController.php:17
  * @route '/settings/appearance'
  */
 appearance.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -383,7 +387,8 @@ appearance.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
     /**
- * @see routes/settings.php:18
+* @see \App\Http\Controllers\Settings\AppearanceController::appearance
+ * @see app/Http/Controllers/Settings/AppearanceController.php:17
  * @route '/settings/appearance'
  */
     const appearanceForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -392,7 +397,8 @@ appearance.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     })
 
             /**
- * @see routes/settings.php:18
+* @see \App\Http\Controllers\Settings\AppearanceController::appearance
+ * @see app/Http/Controllers/Settings/AppearanceController.php:17
  * @route '/settings/appearance'
  */
         appearanceForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -400,7 +406,8 @@ appearance.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
             method: 'get',
         })
             /**
- * @see routes/settings.php:18
+* @see \App\Http\Controllers\Settings\AppearanceController::appearance
+ * @see app/Http/Controllers/Settings/AppearanceController.php:17
  * @route '/settings/appearance'
  */
         appearanceForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

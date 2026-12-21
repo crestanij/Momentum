@@ -26,11 +26,16 @@ export interface SharedData {
     [key: string]: unknown;
 }
 
+export type Appearance = 'light' | 'dark' | 'system';
+export type ArtStyle = 'classic' | 'concept_a';
+
 export interface User {
     id: number;
     name: string;
     email: string;
     is_admin: boolean;
+    appearance?: Appearance;
+    art_style?: ArtStyle;
     avatar?: string;
     email_verified_at: string | null;
     created_at: string;
