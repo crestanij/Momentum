@@ -17,7 +17,7 @@ SESSION_SECURE_COOKIE=true
 CF_ACCESS_ENABLED=false
 ```
 
-Deploy or update:
+Deploy or update (after confirming the latest **CI & Docker Build** run on GitHub Actions shows both `test` and `docker` jobs green):
 
 ```bash
 docker compose pull
@@ -61,3 +61,4 @@ The Docker `HEALTHCHECK` automatically probes `http://127.0.0.1:${PORT:-8080}/up
 - **`permission denied ... /var/run/docker.sock`:** Run `sudo usermod -aG docker "$USER"`, then `exit` and SSH back in (confirm `id` lists `(docker)`).
 - **`8080/tcp, 9000/tcp` shown in `docker compose ps` on custom `PORT`:** Those are unmapped `EXPOSE` metadata from the image; traffic only binds to the `0.0.0.0:<PORT>-><PORT>/tcp` host port configured in `.env`.
 - **Direct LAN access vs. reverse proxy (`X-Forwarded-*`):** `docker/nginx.conf.template` uses `if_not_empty` on `HTTP_X_FORWARDED_*` FastCGI params so direct `http://<lan-ip>:<port>` visits do not receive empty forwarded host/port values when `trustProxies(at: '*')` is active.
+- **`docker compose pull` does not include new changes yet:** Because the server pulls `ghcr.io/crestanij/momentum:main`, changes must be committed and pushed to `main` AND both the `test` and `docker` jobs in `.github/workflows/ci.yml` (`https://github.com/crestanij/momentum/actions` or `gh run list --limit 3`) must succeed before pulling on the server. When a new image is ready, `docker compose pull` downloads new layers instead of reporting the image is already up to date.

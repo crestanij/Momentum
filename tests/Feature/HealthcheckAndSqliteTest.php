@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Tests\TestCase;
 
 class HealthcheckAndSqliteTest extends TestCase
@@ -57,6 +59,57 @@ class HealthcheckAndSqliteTest extends TestCase
             @unlink($sqlitePath);
             @unlink($sqlitePath.'-wal');
             @unlink($sqlitePath.'-shm');
+        }
+    }
+
+    public function test_inertia_page_paths_and_component_casing_match_case_sensitive_filesystems(): void
+    {
+        $expectedPath = resource_path('js/pages');
+
+        $this->assertSame([$expectedPath], config('inertia.page_paths'));
+        $this->assertSame([$expectedPath], config('inertia.testing.page_paths'));
+
+        $directories = [app_path('Http/Controllers'), base_path('routes')];
+        $checked = 0;
+
+        foreach ($directories as $directory) {
+            $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($directory));
+            foreach ($iterator as $file) {
+                if (! $file->isFile() || $file->getExtension() !== 'php') {
+                    continue;
+                }
+
+                $contents = file_get_contents($file->getPathname()) ?: '';
+                if (! preg_match_all("/Inertia::render\(\s*'([^']+)'/", $contents, $matches)) {
+                    continue;
+                }
+
+                foreach ($matches[1] as $component) {
+                    $this->assertExactCaseRelativePathExists(
+                        $expectedPath,
+                        $component.'.vue',
+                        "Inertia component [{$component}] referenced in {$file->getFilename()}",
+                    );
+                    $checked++;
+                }
+            }
+        }
+
+        $this->assertGreaterThan(0, $checked);
+    }
+
+    private function assertExactCaseRelativePathExists(string $baseDir, string $relativePath, string $context): void
+    {
+        $currentDir = $baseDir;
+        foreach (explode('/', $relativePath) as $segment) {
+            $entries = scandir($currentDir);
+            $this->assertIsArray($entries, "{$context}: unreadable directory {$currentDir}");
+            $this->assertContains(
+                $segment,
+                $entries,
+                "{$context}: exact-case entry [{$segment}] missing in {$currentDir}",
+            );
+            $currentDir .= DIRECTORY_SEPARATOR.$segment;
         }
     }
 }

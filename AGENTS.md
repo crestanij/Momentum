@@ -27,6 +27,7 @@ AI engineering guide for working in the **Momentum** codebase.
 - Typecheck Vue + TypeScript: `npx vue-tsc --noEmit`
 - Build frontend bundle: `npm run build`
 - Run test suite: `php artisan test`
+- Check CI & GHCR image build status after pushing: `gh run list --limit 3` / `gh run view <run-id>`
 
 ## Critical Rules
 
@@ -38,3 +39,5 @@ AI engineering guide for working in the **Momentum** codebase.
 6. Persist the full `/data` directory in Docker (not just the `.sqlite` file) so `-wal` and `-shm` files remain intact.
 7. Keep `if_not_empty` on `HTTP_X_FORWARDED_*` FastCGI parameters in `docker/nginx.conf.template` so direct non-proxied requests do not inject empty forwarded headers into Symfony/Laravel (`trustProxies`).
 8. Keep the `file_exists($database)` guard around SQLite `PRAGMA` statements in `AppServiceProvider::boot()` so pre-database Artisan commands (`package:discover`, `wayfinder:generate`) succeed cleanly during builds and CI.
+9. Keep `config/inertia.php` `page_paths` and `testing.page_paths` set to `resource_path('js/pages')`, and ensure every `Inertia::render(...)` path matches exact filesystem casing (Windows is case-insensitive, Linux CI is case-sensitive).
+10. Production Docker servers pull `ghcr.io/crestanij/momentum:main`. Never instruct the user to `docker compose pull` until changes (including regenerated Wayfinder `resources/js/actions` and `resources/js/routes` files) are committed, pushed to `origin/main`, and both `test` and `docker` jobs in `.github/workflows/ci.yml` have passed.
