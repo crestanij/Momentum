@@ -45,5 +45,6 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/data/import', [DataTransferController::class, 'import'])->name('data.import');
 });
 
+require __DIR__.'/admin.php';
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

@@ -13,10 +13,11 @@ AI engineering guide for working in the **Momentum** codebase.
 ## Project Structure
 
 - `app/Models/`: `User`, `Exercise`, `Program`, `ProgramItem`, `WorkoutLog`
-- `app/Services/`: `PersonalBestService`, `StatsService`, `InsightsService`, `DataTransferService`
-- `app/Http/Controllers/`: `TodayController`, `TimerController`, `ExerciseController`, `ProgramController`, `WorkoutLogController`, `StatsController`, `HistoryController`, `InsightsController`, `DataTransferController`
-- `app/Http/Middleware/`: `VerifyCloudflareAccess`, `CloudflareCacheControl`, `HandleInertiaRequests`
-- `resources/js/pages/`: `Today.vue`, `Timer.vue`, `Exercises.vue`, `Programs.vue`, `Stats.vue`, `History.vue`, `Insights.vue`, `auth/*`, `settings/*`
+- `app/Services/`: `PersonalBestService`, `StatsService`, `InsightsService`, `DataTransferService`, `UserManagementService`
+- `app/Http/Controllers/`: `TodayController`, `TimerController`, `ExerciseController`, `ProgramController`, `WorkoutLogController`, `StatsController`, `HistoryController`, `InsightsController`, `DataTransferController`, `Admin\UserController`
+- `app/Http/Middleware/`: `VerifyCloudflareAccess`, `CloudflareCacheControl`, `HandleInertiaRequests`, `EnsureUserIsAdmin`
+- `app/Console/Commands/`: `UserListCommand`, `UserCreateCommand`, `UserResetPasswordCommand`, `UserAdminCommand`, `UserDeleteCommand`
+- `resources/js/pages/`: `Today.vue`, `Timer.vue`, `Exercises.vue`, `Programs.vue`, `Stats.vue`, `History.vue`, `Insights.vue`, `admin/Users.vue`, `auth/*`, `settings/*`
 - `docker/`: `nginx.conf.template`, `supervisord.conf`, `php.ini`, `entrypoint.sh`
 - `docs/`: `architecture.md`, `deployment.md`
 

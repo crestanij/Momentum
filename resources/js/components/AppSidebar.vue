@@ -2,16 +2,29 @@
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
-import type { NavItem } from '@/types';
+import type { NavItem, SharedData } from '@/types';
 import { today } from '@routes/index';
+import { index as adminUsersIndex } from '@routes/admin/users/index';
 import { index as exercisesIndex } from '@routes/exercises/index';
 import { index as historyIndex } from '@routes/history/index';
 import { index as insightsIndex } from '@routes/insights/index';
 import { index as programsIndex } from '@routes/programs/index';
 import { index as statsIndex } from '@routes/stats/index';
-import { Link } from '@inertiajs/vue3';
-import { BarChart3, CalendarClock, Dumbbell, History, Lightbulb, Sparkles } from '@lucide/vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { BarChart3, CalendarClock, Dumbbell, History, Lightbulb, ShieldCheck, Sparkles } from '@lucide/vue';
+import { computed } from 'vue';
 import AppLogo from './AppLogo.vue';
+
+const page = usePage<SharedData>();
+const isAdmin = computed(() => Boolean(page.props.auth?.user?.is_admin));
+
+const adminNavItems: NavItem[] = [
+    {
+        title: 'Users',
+        href: adminUsersIndex.url(),
+        icon: ShieldCheck,
+    },
+];
 
 const mainNavItems: NavItem[] = [
     {
@@ -63,6 +76,7 @@ const mainNavItems: NavItem[] = [
 
         <SidebarContent>
             <NavMain :items="mainNavItems" />
+            <NavMain v-if="isAdmin" :items="adminNavItems" label="Admin" />
         </SidebarContent>
 
         <SidebarFooter>

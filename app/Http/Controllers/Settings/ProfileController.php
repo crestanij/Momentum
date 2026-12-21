@@ -4,15 +4,19 @@ namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Services\UserManagementService;
+use DomainException;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ProfileController extends Controller
 {
+    public function __construct(private readonly UserManagementService $userManagement) {}
     /**
      * Show the user's profile settings page.
      */
@@ -51,9 +55,17 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        try {
+            $this->userManagement->assertCanDeleteUser($user, allowLastUserDeletion: true);
+        } catch (DomainException $e) {
+            throw ValidationException::withMessages([
+                'password' => [$e->getMessage()],
+            ]);
+        }
+
         Auth::logout();
 
-        $user->delete();
+        $this->userManagement->deleteUser($user, allowLastUserDeletion: true);
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();

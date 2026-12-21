@@ -7,6 +7,7 @@ import StatsController from './StatsController'
 import HistoryController from './HistoryController'
 import InsightsController from './InsightsController'
 import DataTransferController from './DataTransferController'
+import Admin from './Admin'
 import Settings from './Settings'
 import Auth from './Auth'
 const Controllers = {
@@ -19,6 +20,7 @@ StatsController: Object.assign(StatsController, StatsController),
 HistoryController: Object.assign(HistoryController, HistoryController),
 InsightsController: Object.assign(InsightsController, InsightsController),
 DataTransferController: Object.assign(DataTransferController, DataTransferController),
+Admin: Object.assign(Admin, Admin),
 Settings: Object.assign(Settings, Settings),
 Auth: Object.assign(Auth, Auth),
 }

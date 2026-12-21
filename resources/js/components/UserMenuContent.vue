@@ -2,10 +2,11 @@
 import UserInfo from '@/components/UserInfo.vue';
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { logout } from '@routes/index';
+import { index as adminUsersIndex } from '@routes/admin/users/index';
 import { edit as profileEdit } from '@routes/profile/index';
 import type { User } from '@/types';
 import { Link } from '@inertiajs/vue3';
-import { LogOut, Settings } from '@lucide/vue';
+import { LogOut, Settings, ShieldCheck } from '@lucide/vue';
 
 interface Props {
     user: User;
@@ -22,6 +23,12 @@ defineProps<Props>();
     </DropdownMenuLabel>
     <DropdownMenuSeparator />
     <DropdownMenuGroup>
+        <DropdownMenuItem v-if="user.is_admin" :as-child="true">
+            <Link class="block w-full" :href="adminUsersIndex.url()" as="button">
+                <ShieldCheck class="mr-2 h-4 w-4" />
+                Admin
+            </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem :as-child="true">
             <Link class="block w-full" :href="profileEdit.url()" as="button">
                 <Settings class="mr-2 h-4 w-4" />

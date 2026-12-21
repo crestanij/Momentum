@@ -3,17 +3,18 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Services\UserManagementService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 class VerifyCloudflareAccess
 {
+    public function __construct(private readonly UserManagementService $userManagement) {}
     public function handle(Request $request, Closure $next): Response
     {
         if (! config('services.cloudflare_access.enabled') || $request->is('up')) {
@@ -45,12 +46,12 @@ class VerifyCloudflareAccess
         if ($email !== null && $email !== '' && (! Auth::check() || mb_strtolower((string) Auth::user()?->email) !== $email)) {
             $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
             if (! $user) {
-                $user = User::create([
-                    'name' => $claims['name'] ?? Str::before($email, '@'),
-                    'email' => $email,
-                    'password' => Hash::make(Str::random(48)),
-                    'email_verified_at' => now(),
-                ]);
+                $user = $this->userManagement->createUser(
+                    name: (string) ($claims['name'] ?? Str::before($email, '@')),
+                    email: $email,
+                    password: Str::random(48),
+                    markEmailVerified: true,
+                );
             }
 
             Auth::login($user, remember: true);

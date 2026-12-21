@@ -107,7 +107,7 @@ If everything is healthy, `curl` finishes with exit code `0` (an empty `200 OK` 
 
 #### 6. Open Momentum in your browser
 
-Visit `http://<your-server-ip>:8080`, click **Sign up** to create your first user account, and start adding exercises and programmes.
+Visit `http://<your-server-ip>:8080`, click **Sign up** to create your first user account, and start adding exercises and programmes. The **first account created** automatically receives **Administrator** privileges and gains access to **Admin → Users** (`/admin/users`) in the sidebar and user menu.
 
 ---
 
@@ -248,6 +248,53 @@ docker compose exec app rm -f /tmp/momentum-backup.sqlite
 ```
 
 *(You can also download a full JSON backup or CSV log export anytime from the **History** page inside the app.)*
+
+### User Management (Admin UI & CLI)
+
+Because Momentum does not require outbound email/SMTP by default (`MAIL_MAILER=log`), password resets and account provisioning can be handled directly from either the **Admin UI** or the **CLI**.
+
+#### Admin Web Area (`/admin/users`)
+
+- The **first account created** (via Sign up, Cloudflare Access, or `php artisan user:create`) is automatically marked as an **Admin**.
+- Admins see **Admin → Users** in the sidebar and user menu, where they can create accounts, edit names/emails, grant or revoke admin access, reset passwords locally (with a random password generator + copy helper), and delete accounts.
+- Resetting a user's password immediately invalidates their active sessions. Momentum blocks removing or deleting the last remaining admin while other accounts exist.
+
+#### CLI Commands (Docker & Local)
+
+Prefix any command below with `docker compose exec app` when running via Docker (or run `php artisan ...` directly in local development):
+
+```bash
+# List all users, roles, and activity counts
+docker compose exec app php artisan user:list
+
+# Create a user interactively (first user created is automatically an admin)
+docker compose exec app php artisan user:create
+
+# Create a user non-interactively (or generate a random password)
+docker compose exec app php artisan user:create \
+  --name="Alex Morgan" \
+  --email="alex@example.com" \
+  --password="strong-password" \
+  --admin
+
+docker compose exec app php artisan user:create \
+  --name="Sam Taylor" \
+  --email="sam@example.com" \
+  --generate
+
+# Reset a user's password locally (by email or user ID) and sign out active sessions
+docker compose exec app php artisan user:reset-password alex@example.com
+docker compose exec app php artisan user:reset-password alex@example.com --password="new-password"
+docker compose exec app php artisan user:reset-password alex@example.com --generate
+
+# Grant or revoke admin privileges (by email or user ID)
+docker compose exec app php artisan user:admin sam@example.com
+docker compose exec app php artisan user:admin sam@example.com --revoke
+
+# Delete a user and all of their workout data (pass --force to skip confirmation)
+docker compose exec app php artisan user:delete sam@example.com
+docker compose exec app php artisan user:delete sam@example.com --force
+```
 
 ---
 
