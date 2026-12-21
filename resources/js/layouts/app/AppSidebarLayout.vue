@@ -23,7 +23,7 @@ withDefaults(defineProps<Props>(), {
     breadcrumbs: () => [],
 });
 
-const { isConceptA } = useAppearance();
+useAppearance();
 const page = usePage<SharedData>();
 const flashStatus = computed(() => page.props.flash?.status);
 
@@ -49,7 +49,6 @@ const isCurrent = (href: string) => {
         <AppSidebar />
         <AppContent variant="sidebar" class="relative min-h-dvh pb-24 md:pb-8">
             <div
-                v-if="isConceptA"
                 aria-hidden="true"
                 class="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_65%_70%_at_80%_-10%,rgba(16,185,129,0.09),transparent_70%)] dark:bg-[radial-gradient(ellipse_65%_70%_at_80%_-10%,rgba(16,185,129,0.13),transparent_70%)]"
             />
@@ -71,8 +70,7 @@ const isCurrent = (href: string) => {
         <!-- Android / Mobile thumb-friendly bottom navigation -->
         <nav
             aria-label="Mobile Navigation"
-            class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur-md md:hidden pb-[env(safe-area-inset-bottom)]"
-            :class="isConceptA ? 'bg-background/88 backdrop-blur-xl' : ''"
+            class="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/88 backdrop-blur-xl md:hidden pb-[env(safe-area-inset-bottom)]"
         >
             <div class="grid grid-cols-6 gap-0.5 px-1 py-1">
                 <Link
@@ -89,7 +87,7 @@ const isCurrent = (href: string) => {
                     <component :is="item.icon" class="size-4" />
                     <span class="truncate">{{ item.title }}</span>
                     <span
-                        v-if="isConceptA && isCurrent(item.href)"
+                        v-if="isCurrent(item.href)"
                         class="mt-0.5 h-1 w-1 rounded-full bg-emerald-500"
                     />
                 </Link>

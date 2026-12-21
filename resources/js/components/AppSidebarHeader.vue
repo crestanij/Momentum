@@ -2,7 +2,6 @@
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { useAppearance } from '@/composables/useAppearance';
 import type { BreadcrumbItemType } from '@/types';
 import { today } from '@routes/index';
 import { Link } from '@inertiajs/vue3';
@@ -15,8 +14,6 @@ withDefaults(
         breadcrumbs: () => [],
     },
 );
-
-const { isConceptA } = useAppearance();
 </script>
 
 <template>
@@ -46,8 +43,8 @@ const { isConceptA } = useAppearance();
             </template>
         </div>
 
-        <Link v-if="isConceptA" :href="today.url()" class="flex items-center gap-1.5 md:hidden" title="Momentum">
-            <AppLogoIcon variant="concept_a" :framed="true" class="size-7 rounded-md shadow-xs" />
+        <Link :href="today.url()" class="flex items-center gap-1.5 md:hidden" title="Momentum">
+            <AppLogoIcon :framed="true" class="size-7 rounded-md shadow-xs" />
         </Link>
     </header>
 </template>

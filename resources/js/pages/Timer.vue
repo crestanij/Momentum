@@ -37,7 +37,7 @@ const props = defineProps<{
     returnTo: string;
 }>();
 
-const { isConceptA } = useAppearance();
+useAppearance();
 
 type TimerPhase = 'idle' | 'prep' | 'running' | 'stopped';
 
@@ -317,7 +317,7 @@ onBeforeUnmount(() => {
             class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.22),transparent_65%)] animate-pulse"
         />
         <div
-            v-else-if="isConceptA"
+            v-else
             class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(16,185,129,0.09),transparent_58%)] dark:bg-[radial-gradient(circle_at_50%_42%,rgba(16,185,129,0.14),transparent_58%)]"
         />
 
@@ -460,14 +460,7 @@ onBeforeUnmount(() => {
             </div>
 
             <!-- Concentric Dual-Ring Visual Timer -->
-            <div
-                class="relative flex items-center justify-center transition-all"
-                :class="
-                    isConceptA
-                        ? 'rounded-3xl border border-border/70 bg-card/80 p-5 shadow-xl backdrop-blur-md sm:p-7'
-                        : ''
-                "
-            >
+            <div class="relative flex items-center justify-center rounded-3xl border border-border/70 bg-card/80 p-5 shadow-xl backdrop-blur-md transition-all sm:p-7">
                 <svg class="size-72 -rotate-90 sm:size-80" viewBox="0 0 300 300">
                     <!-- Outer Track (Program Target) -->
                     <circle
@@ -536,7 +529,7 @@ onBeforeUnmount(() => {
                             {{ formattedClock }}
                         </span>
                         <span class="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
-                            {{ phase === 'running' ? 'Holding' : phase === 'stopped' ? 'Stopped (-1s applied)' : isConceptA && activePbSeconds > 0 ? 'PB Pace Ready' : 'Ready' }}
+                            {{ phase === 'running' ? 'Holding' : phase === 'stopped' ? 'Stopped (-1s applied)' : activePbSeconds > 0 ? 'PB Pace Ready' : 'Ready' }}
                         </span>
                     </template>
                 </div>

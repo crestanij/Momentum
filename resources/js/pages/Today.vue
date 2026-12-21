@@ -3,7 +3,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { useAppearance } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { exerciseTypeLabel, formatDuration, formatWeight, isTimedType } from '@/lib/momentum';
 import type { BreadcrumbItem, ExerciseSummary, LoggedSet, Side } from '@/types';
@@ -66,7 +65,6 @@ const props = defineProps<{
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Today', href: today.url() }];
-const { isConceptA } = useAppearance();
 
 const activeMode = ref<'program' | 'free'>(props.mode);
 const searchQuery = ref('');
@@ -201,12 +199,7 @@ const totalCompletedToday = computed(() => {
                         <h1 class="text-2xl font-bold tracking-tight">{{ dateLabel }}</h1>
                         <Badge
                             variant="outline"
-                            class="font-medium"
-                            :class="
-                                isConceptA
-                                    ? 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
-                                    : ''
-                            "
+                            class="border-emerald-500/30 bg-emerald-500/12 font-medium text-emerald-700 dark:text-emerald-300"
                         >
                             {{ dayName }}
                         </Badge>
@@ -301,12 +294,7 @@ const totalCompletedToday = computed(() => {
                     <Card
                         v-for="item in scheduledItems"
                         :key="item.id"
-                        class="overflow-hidden transition-all"
-                        :class="
-                            isConceptA
-                                ? 'rounded-2xl border-border/70 bg-card/85 shadow-sm backdrop-blur-sm hover:border-emerald-500/35 hover:shadow-md'
-                                : 'border-border/80 hover:shadow-sm'
-                        "
+                        class="overflow-hidden rounded-2xl border-border/70 bg-card/85 shadow-sm backdrop-blur-sm transition-all hover:border-emerald-500/35 hover:shadow-md"
                     >
                         <CardHeader class="pb-3">
                             <div class="flex flex-wrap items-start justify-between gap-2">

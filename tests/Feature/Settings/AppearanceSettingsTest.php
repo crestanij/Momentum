@@ -24,47 +24,40 @@ class AppearanceSettingsTest extends TestCase
     public function test_guests_cannot_access_appearance_settings(): void
     {
         $this->get('/settings/appearance')->assertRedirect('/login');
-        $this->patch('/settings/appearance', ['art_style' => 'classic'])->assertRedirect('/login');
+        $this->patch('/settings/appearance', ['appearance' => 'dark'])->assertRedirect('/login');
     }
 
-    public function test_user_can_switch_color_mode_and_artwork_style(): void
+    public function test_user_can_switch_color_mode(): void
     {
         $user = User::factory()->create();
 
         $this->assertSame('system', $user->appearance);
-        $this->assertSame('concept_a', $user->art_style);
 
         $response = $this
             ->actingAs($user)
             ->from('/settings/appearance')
             ->patch('/settings/appearance', [
                 'appearance' => 'light',
-                'art_style' => 'classic',
             ]);
 
         $response
             ->assertSessionHasNoErrors()
             ->assertRedirect('/settings/appearance');
 
-        $user->refresh();
-        $this->assertSame('light', $user->appearance);
-        $this->assertSame('classic', $user->art_style);
+        $this->assertSame('light', $user->refresh()->appearance);
 
         $this
             ->actingAs($user)
             ->from('/settings/appearance')
             ->patch('/settings/appearance', [
                 'appearance' => 'dark',
-                'art_style' => 'concept_a',
             ])
             ->assertSessionHasNoErrors();
 
-        $user->refresh();
-        $this->assertSame('dark', $user->appearance);
-        $this->assertSame('concept_a', $user->art_style);
+        $this->assertSame('dark', $user->refresh()->appearance);
     }
 
-    public function test_invalid_appearance_or_art_style_is_rejected(): void
+    public function test_invalid_appearance_is_rejected(): void
     {
         $user = User::factory()->create();
 
@@ -72,8 +65,7 @@ class AppearanceSettingsTest extends TestCase
             ->actingAs($user)
             ->patch('/settings/appearance', [
                 'appearance' => 'neon',
-                'art_style' => 'unknown',
             ])
-            ->assertSessionHasErrors(['appearance', 'art_style']);
+            ->assertSessionHasErrors(['appearance']);
     }
 }

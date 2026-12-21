@@ -27,7 +27,6 @@ export interface SharedData {
 }
 
 export type Appearance = 'light' | 'dark' | 'system';
-export type ArtStyle = 'classic' | 'concept_a';
 
 export interface User {
     id: number;
@@ -35,7 +34,6 @@ export interface User {
     email: string;
     is_admin: boolean;
     appearance?: Appearance;
-    art_style?: ArtStyle;
     avatar?: string;
     email_verified_at: string | null;
     created_at: string;
