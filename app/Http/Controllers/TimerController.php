@@ -78,6 +78,7 @@ class TimerController extends Controller
                 'type' => $exercise->type,
                 'laterality' => $exercise->laterality,
                 'default_weight_kg' => $exercise->default_weight_kg,
+                'target_duration_seconds' => $exercise->target_duration_seconds,
                 'notes' => $exercise->notes,
             ],
             'programItem' => $programItem,

@@ -24,6 +24,7 @@ class Exercise extends Model
         'type',
         'laterality',
         'default_weight_kg',
+        'target_duration_seconds',
         'notes',
         'is_archived',
     ];
@@ -32,6 +33,7 @@ class Exercise extends Model
     {
         return [
             'default_weight_kg' => 'float',
+            'target_duration_seconds' => 'integer',
             'is_archived' => 'boolean',
         ];
     }

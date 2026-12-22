@@ -86,6 +86,7 @@ class TodayController extends Controller
                         'type' => $item->exercise->type,
                         'laterality' => $item->exercise->laterality,
                         'default_weight_kg' => $item->exercise->default_weight_kg,
+                        'target_duration_seconds' => $item->exercise->target_duration_seconds,
                         'notes' => $item->exercise->notes,
                     ],
                     'target_sets' => $item->target_sets,
@@ -122,6 +123,7 @@ class TodayController extends Controller
                         'type' => $first->exercise->type,
                         'laterality' => $first->exercise->laterality,
                         'default_weight_kg' => $first->exercise->default_weight_kg,
+                        'target_duration_seconds' => $first->exercise->target_duration_seconds,
                     ],
                     'pbs' => $pbsByExercise[$first->exercise->id] ?? [],
                     'logged_sets' => $group->values()->map(fn (WorkoutLog $log) => [
@@ -164,6 +166,7 @@ class TodayController extends Controller
                 'type' => $ex->type,
                 'laterality' => $ex->laterality,
                 'default_weight_kg' => $ex->default_weight_kg,
+                'target_duration_seconds' => $ex->target_duration_seconds,
                 'notes' => $ex->notes,
                 'pbs' => $pbsByExercise[$ex->id] ?? [],
                 'logged_today' => $freeLogsMap[$ex->id] ?? [],

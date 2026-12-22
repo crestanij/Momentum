@@ -60,7 +60,7 @@ let runStartedAt = 0;
 let wakeLockSentinel: { release: () => Promise<void> } | null = null;
 let audioCtx: AudioContext | null = null;
 
-const targetSeconds = computed(() => props.programItem?.target_duration_seconds ?? 0);
+const targetSeconds = computed(() => props.programItem?.target_duration_seconds ?? props.exercise.target_duration_seconds ?? 0);
 
 const activeSideSetsToday = computed(() => props.loggedToday.filter((s) => s.side === side.value));
 const currentSetNumber = computed(() => activeSideSetsToday.value.length + 1);
@@ -400,7 +400,9 @@ onBeforeUnmount(() => {
                     class="rounded-xl border p-3 text-center transition-colors"
                     :class="targetHit ? 'border-emerald-500/60 bg-emerald-500/15' : 'border-border bg-card/85'"
                 >
-                    <p class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Program Target</p>
+                    <p class="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                        {{ programItem?.target_duration_seconds ? 'Program Target' : 'Target Duration' }}
+                    </p>
                     <p class="mt-1 text-xl font-bold tabular-nums">
                         {{ targetSeconds > 0 ? formatDuration(targetSeconds) : 'Free Hold' }}
                     </p>

@@ -61,6 +61,7 @@ export interface ExerciseSummary {
     type: ExerciseType;
     laterality: Laterality;
     default_weight_kg: number;
+    target_duration_seconds?: number | null;
     notes?: string | null;
     is_archived?: boolean;
     logs_count?: number;

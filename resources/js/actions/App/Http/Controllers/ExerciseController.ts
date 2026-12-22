@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\ExerciseController::store
- * @see app/Http/Controllers/ExerciseController.php:43
+ * @see app/Http/Controllers/ExerciseController.php:44
  * @route '/exercises'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\ExerciseController::store
- * @see app/Http/Controllers/ExerciseController.php:43
+ * @see app/Http/Controllers/ExerciseController.php:44
  * @route '/exercises'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ExerciseController::store
- * @see app/Http/Controllers/ExerciseController.php:43
+ * @see app/Http/Controllers/ExerciseController.php:44
  * @route '/exercises'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\ExerciseController::store
- * @see app/Http/Controllers/ExerciseController.php:43
+ * @see app/Http/Controllers/ExerciseController.php:44
  * @route '/exercises'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\ExerciseController::store
- * @see app/Http/Controllers/ExerciseController.php:43
+ * @see app/Http/Controllers/ExerciseController.php:44
  * @route '/exercises'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\ExerciseController::update
- * @see app/Http/Controllers/ExerciseController.php:65
+ * @see app/Http/Controllers/ExerciseController.php:72
  * @route '/exercises/{exercise}'
  */
 export const update = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -149,7 +149,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\ExerciseController::update
- * @see app/Http/Controllers/ExerciseController.php:65
+ * @see app/Http/Controllers/ExerciseController.php:72
  * @route '/exercises/{exercise}'
  */
 update.url = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -182,7 +182,7 @@ update.url = (args: { exercise: number | { id: number } } | [exercise: number | 
 
 /**
 * @see \App\Http\Controllers\ExerciseController::update
- * @see app/Http/Controllers/ExerciseController.php:65
+ * @see app/Http/Controllers/ExerciseController.php:72
  * @route '/exercises/{exercise}'
  */
 update.patch = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -192,7 +192,7 @@ update.patch = (args: { exercise: number | { id: number } } | [exercise: number 
 
     /**
 * @see \App\Http\Controllers\ExerciseController::update
- * @see app/Http/Controllers/ExerciseController.php:65
+ * @see app/Http/Controllers/ExerciseController.php:72
  * @route '/exercises/{exercise}'
  */
     const updateForm = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +207,7 @@ update.patch = (args: { exercise: number | { id: number } } | [exercise: number 
 
             /**
 * @see \App\Http\Controllers\ExerciseController::update
- * @see app/Http/Controllers/ExerciseController.php:65
+ * @see app/Http/Controllers/ExerciseController.php:72
  * @route '/exercises/{exercise}'
  */
         updateForm.patch = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -223,7 +223,7 @@ update.patch = (args: { exercise: number | { id: number } } | [exercise: number 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\ExerciseController::destroy
- * @see app/Http/Controllers/ExerciseController.php:90
+ * @see app/Http/Controllers/ExerciseController.php:103
  * @route '/exercises/{exercise}'
  */
 export const destroy = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -238,7 +238,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\ExerciseController::destroy
- * @see app/Http/Controllers/ExerciseController.php:90
+ * @see app/Http/Controllers/ExerciseController.php:103
  * @route '/exercises/{exercise}'
  */
 destroy.url = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -271,7 +271,7 @@ destroy.url = (args: { exercise: number | { id: number } } | [exercise: number |
 
 /**
 * @see \App\Http\Controllers\ExerciseController::destroy
- * @see app/Http/Controllers/ExerciseController.php:90
+ * @see app/Http/Controllers/ExerciseController.php:103
  * @route '/exercises/{exercise}'
  */
 destroy.delete = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -281,7 +281,7 @@ destroy.delete = (args: { exercise: number | { id: number } } | [exercise: numbe
 
     /**
 * @see \App\Http\Controllers\ExerciseController::destroy
- * @see app/Http/Controllers/ExerciseController.php:90
+ * @see app/Http/Controllers/ExerciseController.php:103
  * @route '/exercises/{exercise}'
  */
     const destroyForm = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -296,7 +296,7 @@ destroy.delete = (args: { exercise: number | { id: number } } | [exercise: numbe
 
             /**
 * @see \App\Http\Controllers\ExerciseController::destroy
- * @see app/Http/Controllers/ExerciseController.php:90
+ * @see app/Http/Controllers/ExerciseController.php:103
  * @route '/exercises/{exercise}'
  */
         destroyForm.delete = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

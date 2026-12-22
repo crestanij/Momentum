@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\ProgramController::store
- * @see app/Http/Controllers/ProgramController.php:63
+ * @see app/Http/Controllers/ProgramController.php:64
  * @route '/programs'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\ProgramController::store
- * @see app/Http/Controllers/ProgramController.php:63
+ * @see app/Http/Controllers/ProgramController.php:64
  * @route '/programs'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ProgramController::store
- * @see app/Http/Controllers/ProgramController.php:63
+ * @see app/Http/Controllers/ProgramController.php:64
  * @route '/programs'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\ProgramController::store
- * @see app/Http/Controllers/ProgramController.php:63
+ * @see app/Http/Controllers/ProgramController.php:64
  * @route '/programs'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\ProgramController::store
- * @see app/Http/Controllers/ProgramController.php:63
+ * @see app/Http/Controllers/ProgramController.php:64
  * @route '/programs'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\ProgramController::update
- * @see app/Http/Controllers/ProgramController.php:81
+ * @see app/Http/Controllers/ProgramController.php:82
  * @route '/programs/{program}'
  */
 export const update = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -149,7 +149,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\ProgramController::update
- * @see app/Http/Controllers/ProgramController.php:81
+ * @see app/Http/Controllers/ProgramController.php:82
  * @route '/programs/{program}'
  */
 update.url = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -182,7 +182,7 @@ update.url = (args: { program: number | { id: number } } | [program: number | { 
 
 /**
 * @see \App\Http\Controllers\ProgramController::update
- * @see app/Http/Controllers/ProgramController.php:81
+ * @see app/Http/Controllers/ProgramController.php:82
  * @route '/programs/{program}'
  */
 update.patch = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -192,7 +192,7 @@ update.patch = (args: { program: number | { id: number } } | [program: number | 
 
     /**
 * @see \App\Http\Controllers\ProgramController::update
- * @see app/Http/Controllers/ProgramController.php:81
+ * @see app/Http/Controllers/ProgramController.php:82
  * @route '/programs/{program}'
  */
     const updateForm = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +207,7 @@ update.patch = (args: { program: number | { id: number } } | [program: number | 
 
             /**
 * @see \App\Http\Controllers\ProgramController::update
- * @see app/Http/Controllers/ProgramController.php:81
+ * @see app/Http/Controllers/ProgramController.php:82
  * @route '/programs/{program}'
  */
         updateForm.patch = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -223,7 +223,7 @@ update.patch = (args: { program: number | { id: number } } | [program: number | 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\ProgramController::destroy
- * @see app/Http/Controllers/ProgramController.php:100
+ * @see app/Http/Controllers/ProgramController.php:101
  * @route '/programs/{program}'
  */
 export const destroy = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -238,7 +238,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\ProgramController::destroy
- * @see app/Http/Controllers/ProgramController.php:100
+ * @see app/Http/Controllers/ProgramController.php:101
  * @route '/programs/{program}'
  */
 destroy.url = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -271,7 +271,7 @@ destroy.url = (args: { program: number | { id: number } } | [program: number | {
 
 /**
 * @see \App\Http\Controllers\ProgramController::destroy
- * @see app/Http/Controllers/ProgramController.php:100
+ * @see app/Http/Controllers/ProgramController.php:101
  * @route '/programs/{program}'
  */
 destroy.delete = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -281,7 +281,7 @@ destroy.delete = (args: { program: number | { id: number } } | [program: number 
 
     /**
 * @see \App\Http\Controllers\ProgramController::destroy
- * @see app/Http/Controllers/ProgramController.php:100
+ * @see app/Http/Controllers/ProgramController.php:101
  * @route '/programs/{program}'
  */
     const destroyForm = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -296,7 +296,7 @@ destroy.delete = (args: { program: number | { id: number } } | [program: number 
 
             /**
 * @see \App\Http\Controllers\ProgramController::destroy
- * @see app/Http/Controllers/ProgramController.php:100
+ * @see app/Http/Controllers/ProgramController.php:101
  * @route '/programs/{program}'
  */
         destroyForm.delete = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -312,7 +312,7 @@ destroy.delete = (args: { program: number | { id: number } } | [program: number 
     destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\ProgramController::storeItem
- * @see app/Http/Controllers/ProgramController.php:109
+ * @see app/Http/Controllers/ProgramController.php:110
  * @route '/programs/{program}/items'
  */
 export const storeItem = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -327,7 +327,7 @@ storeItem.definition = {
 
 /**
 * @see \App\Http\Controllers\ProgramController::storeItem
- * @see app/Http/Controllers/ProgramController.php:109
+ * @see app/Http/Controllers/ProgramController.php:110
  * @route '/programs/{program}/items'
  */
 storeItem.url = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -360,7 +360,7 @@ storeItem.url = (args: { program: number | { id: number } } | [program: number |
 
 /**
 * @see \App\Http\Controllers\ProgramController::storeItem
- * @see app/Http/Controllers/ProgramController.php:109
+ * @see app/Http/Controllers/ProgramController.php:110
  * @route '/programs/{program}/items'
  */
 storeItem.post = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -370,7 +370,7 @@ storeItem.post = (args: { program: number | { id: number } } | [program: number 
 
     /**
 * @see \App\Http\Controllers\ProgramController::storeItem
- * @see app/Http/Controllers/ProgramController.php:109
+ * @see app/Http/Controllers/ProgramController.php:110
  * @route '/programs/{program}/items'
  */
     const storeItemForm = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -380,7 +380,7 @@ storeItem.post = (args: { program: number | { id: number } } | [program: number 
 
             /**
 * @see \App\Http\Controllers\ProgramController::storeItem
- * @see app/Http/Controllers/ProgramController.php:109
+ * @see app/Http/Controllers/ProgramController.php:110
  * @route '/programs/{program}/items'
  */
         storeItemForm.post = (args: { program: number | { id: number } } | [program: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -391,7 +391,7 @@ storeItem.post = (args: { program: number | { id: number } } | [program: number 
     storeItem.form = storeItemForm
 /**
 * @see \App\Http\Controllers\ProgramController::updateItem
- * @see app/Http/Controllers/ProgramController.php:124
+ * @see app/Http/Controllers/ProgramController.php:125
  * @route '/program-items/{programItem}'
  */
 export const updateItem = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -406,7 +406,7 @@ updateItem.definition = {
 
 /**
 * @see \App\Http\Controllers\ProgramController::updateItem
- * @see app/Http/Controllers/ProgramController.php:124
+ * @see app/Http/Controllers/ProgramController.php:125
  * @route '/program-items/{programItem}'
  */
 updateItem.url = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -439,7 +439,7 @@ updateItem.url = (args: { programItem: number | { id: number } } | [programItem:
 
 /**
 * @see \App\Http\Controllers\ProgramController::updateItem
- * @see app/Http/Controllers/ProgramController.php:124
+ * @see app/Http/Controllers/ProgramController.php:125
  * @route '/program-items/{programItem}'
  */
 updateItem.patch = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -449,7 +449,7 @@ updateItem.patch = (args: { programItem: number | { id: number } } | [programIte
 
     /**
 * @see \App\Http\Controllers\ProgramController::updateItem
- * @see app/Http/Controllers/ProgramController.php:124
+ * @see app/Http/Controllers/ProgramController.php:125
  * @route '/program-items/{programItem}'
  */
     const updateItemForm = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -464,7 +464,7 @@ updateItem.patch = (args: { programItem: number | { id: number } } | [programIte
 
             /**
 * @see \App\Http\Controllers\ProgramController::updateItem
- * @see app/Http/Controllers/ProgramController.php:124
+ * @see app/Http/Controllers/ProgramController.php:125
  * @route '/program-items/{programItem}'
  */
         updateItemForm.patch = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -480,7 +480,7 @@ updateItem.patch = (args: { programItem: number | { id: number } } | [programIte
     updateItem.form = updateItemForm
 /**
 * @see \App\Http\Controllers\ProgramController::destroyItem
- * @see app/Http/Controllers/ProgramController.php:138
+ * @see app/Http/Controllers/ProgramController.php:139
  * @route '/program-items/{programItem}'
  */
 export const destroyItem = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -495,7 +495,7 @@ destroyItem.definition = {
 
 /**
 * @see \App\Http\Controllers\ProgramController::destroyItem
- * @see app/Http/Controllers/ProgramController.php:138
+ * @see app/Http/Controllers/ProgramController.php:139
  * @route '/program-items/{programItem}'
  */
 destroyItem.url = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -528,7 +528,7 @@ destroyItem.url = (args: { programItem: number | { id: number } } | [programItem
 
 /**
 * @see \App\Http\Controllers\ProgramController::destroyItem
- * @see app/Http/Controllers/ProgramController.php:138
+ * @see app/Http/Controllers/ProgramController.php:139
  * @route '/program-items/{programItem}'
  */
 destroyItem.delete = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -538,7 +538,7 @@ destroyItem.delete = (args: { programItem: number | { id: number } } | [programI
 
     /**
 * @see \App\Http\Controllers\ProgramController::destroyItem
- * @see app/Http/Controllers/ProgramController.php:138
+ * @see app/Http/Controllers/ProgramController.php:139
  * @route '/program-items/{programItem}'
  */
     const destroyItemForm = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -553,7 +553,7 @@ destroyItem.delete = (args: { programItem: number | { id: number } } | [programI
 
             /**
 * @see \App\Http\Controllers\ProgramController::destroyItem
- * @see app/Http/Controllers/ProgramController.php:138
+ * @see app/Http/Controllers/ProgramController.php:139
  * @route '/program-items/{programItem}'
  */
         destroyItemForm.delete = (args: { programItem: number | { id: number } } | [programItem: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

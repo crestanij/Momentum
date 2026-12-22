@@ -277,4 +277,94 @@ class MomentumTest extends TestCase
         $timerResponse->assertOk();
         $this->assertSame('/today', $timerResponse->original->getData()['page']['props']['returnTo']);
     }
+
+    public function test_timed_exercises_support_target_duration_seconds_across_crud_timer_programs_and_transfer(): void
+    {
+        $user = User::factory()->create();
+
+        // Timed hold with target duration
+        $this->actingAs($user)->post('/exercises', [
+            'name' => 'Dead Hang',
+            'type' => Exercise::TYPE_TIMED_HOLD,
+            'laterality' => Exercise::LATERALITY_BILATERAL,
+            'default_weight_kg' => 0,
+            'target_duration_seconds' => 60,
+        ])->assertRedirect();
+
+        $hang = Exercise::where('user_id', $user->id)->where('name', 'Dead Hang')->firstOrFail();
+        $this->assertSame(60, $hang->target_duration_seconds);
+
+        // Stretch with target duration
+        $this->actingAs($user)->post('/exercises', [
+            'name' => 'Pigeon Stretch',
+            'type' => Exercise::TYPE_STRETCH,
+            'laterality' => Exercise::LATERALITY_UNILATERAL,
+            'default_weight_kg' => 0,
+            'target_duration_seconds' => 90,
+        ])->assertRedirect();
+
+        $stretch = Exercise::where('user_id', $user->id)->where('name', 'Pigeon Stretch')->firstOrFail();
+        $this->assertSame(90, $stretch->target_duration_seconds);
+
+        // Reps exercise ignores target_duration_seconds
+        $this->actingAs($user)->post('/exercises', [
+            'name' => 'Pullups',
+            'type' => Exercise::TYPE_REPS,
+            'laterality' => Exercise::LATERALITY_BILATERAL,
+            'default_weight_kg' => 0,
+            'target_duration_seconds' => 45,
+        ])->assertRedirect();
+
+        $pullups = Exercise::where('user_id', $user->id)->where('name', 'Pullups')->firstOrFail();
+        $this->assertNull($pullups->target_duration_seconds);
+
+        // Validation rejects out-of-range duration
+        $this->actingAs($user)->post('/exercises', [
+            'name' => 'Invalid Hold',
+            'type' => Exercise::TYPE_TIMED_HOLD,
+            'laterality' => Exercise::LATERALITY_BILATERAL,
+            'target_duration_seconds' => 0,
+        ])->assertSessionHasErrors('target_duration_seconds');
+
+        // Timer receives exercise target_duration_seconds
+        $timerResponse = $this->actingAs($user)->get("/timer/{$hang->id}");
+        $timerResponse->assertOk();
+        $this->assertSame(60, $timerResponse->original->getData()['page']['props']['exercise']['target_duration_seconds']);
+
+        // Program item defaults to exercise target_duration_seconds when omitted
+        $program = Program::create([
+            'user_id' => $user->id,
+            'name' => 'Mobility',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($user)->post("/programs/{$program->id}/items", [
+            'exercise_id' => $stretch->id,
+            'days_of_week' => [1, 3, 5],
+            'target_sets' => 2,
+            'target_weight_kg' => 0,
+        ])->assertRedirect();
+
+        $this->assertSame(90, $program->items()->firstOrFail()->target_duration_seconds);
+
+        // JSON export/import round-trip preserves target_duration_seconds
+        $transfer = app(DataTransferService::class);
+        $backup = $transfer->exportJson($user);
+        $secondUser = User::factory()->create();
+        $transfer->importJson($secondUser, $backup, dryRun: false);
+
+        $importedHang = Exercise::where('user_id', $secondUser->id)->where('name', 'Dead Hang')->firstOrFail();
+        $this->assertSame(60, $importedHang->target_duration_seconds);
+
+        // Updating a timed exercise to reps clears target_duration_seconds
+        $this->actingAs($user)->patch("/exercises/{$hang->id}", [
+            'name' => 'Dead Hang',
+            'type' => Exercise::TYPE_REPS,
+            'laterality' => Exercise::LATERALITY_BILATERAL,
+            'default_weight_kg' => 0,
+            'target_duration_seconds' => 60,
+        ])->assertRedirect();
+
+        $this->assertNull($hang->fresh()->target_duration_seconds);
+    }
 }

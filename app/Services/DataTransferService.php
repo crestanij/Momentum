@@ -33,6 +33,7 @@ class DataTransferService
                 'type' => $ex->type,
                 'laterality' => $ex->laterality,
                 'default_weight_kg' => $ex->default_weight_kg,
+                'target_duration_seconds' => $ex->target_duration_seconds,
                 'notes' => $ex->notes,
                 'is_archived' => $ex->is_archived,
             ])
@@ -180,16 +181,23 @@ class DataTransferService
                 }
                 $stats['exercises_created']++;
                 if (! $dryRun) {
+                    $type = in_array($rawEx['type'] ?? '', ['reps', 'timed_hold', 'stretch'], true)
+                        ? $rawEx['type']
+                        : Exercise::TYPE_REPS;
+                    $isTimed = in_array($type, [Exercise::TYPE_TIMED_HOLD, Exercise::TYPE_STRETCH], true);
+                    $targetDuration = isset($rawEx['target_duration_seconds']) && (int) $rawEx['target_duration_seconds'] > 0
+                        ? (int) $rawEx['target_duration_seconds']
+                        : null;
+
                     $created = Exercise::create([
                         'user_id' => $user->id,
                         'name' => $name,
-                        'type' => in_array($rawEx['type'] ?? '', ['reps', 'timed_hold', 'stretch'], true)
-                            ? $rawEx['type']
-                            : Exercise::TYPE_REPS,
+                        'type' => $type,
                         'laterality' => ($rawEx['laterality'] ?? '') === Exercise::LATERALITY_UNILATERAL
                             ? Exercise::LATERALITY_UNILATERAL
                             : Exercise::LATERALITY_BILATERAL,
                         'default_weight_kg' => (float) ($rawEx['default_weight_kg'] ?? 0),
+                        'target_duration_seconds' => $isTimed ? $targetDuration : null,
                         'notes' => $rawEx['notes'] ?? null,
                         'is_archived' => (bool) ($rawEx['is_archived'] ?? false),
                     ]);

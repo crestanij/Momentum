@@ -14,7 +14,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { exerciseTypeLabel, formatWeight } from '@/lib/momentum';
+import { exerciseTypeLabel, formatDuration, formatWeight, isTimedType } from '@/lib/momentum';
 import type { BreadcrumbItem, ExerciseSummary, ExerciseType, Laterality } from '@/types';
 import ExerciseController from '@actions/App/Http/Controllers/ExerciseController';
 import { index as exercisesIndex } from '@routes/exercises/index';
@@ -40,7 +40,15 @@ const form = useForm({
     type: 'reps' as ExerciseType,
     laterality: 'bilateral' as Laterality,
     default_weight_kg: 0,
+    target_duration_seconds: '' as string | number,
     notes: '',
+});
+
+const isTimedForm = computed(() => isTimedType(form.type));
+const parsedTargetDuration = computed(() => {
+    if (form.target_duration_seconds === '') return null;
+    const n = Number(form.target_duration_seconds);
+    return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
 });
 
 function openCreate() {
@@ -49,6 +57,7 @@ function openCreate() {
     form.type = 'reps';
     form.laterality = 'bilateral';
     form.default_weight_kg = 0;
+    form.target_duration_seconds = '';
     form.notes = '';
     modalOpen.value = true;
 }
@@ -59,20 +68,29 @@ function openEdit(ex: ExerciseSummary) {
     form.type = ex.type;
     form.laterality = ex.laterality;
     form.default_weight_kg = ex.default_weight_kg ?? 0;
+    form.target_duration_seconds = ex.target_duration_seconds ?? '';
     form.notes = ex.notes ?? '';
     modalOpen.value = true;
 }
 
 function submitForm() {
+    const transformed = form.transform((data) => ({
+        ...data,
+        target_duration_seconds:
+            isTimedType(data.type) && data.target_duration_seconds !== ''
+                ? Number(data.target_duration_seconds)
+                : null,
+    }));
+
     if (editingExercise.value) {
-        form.patch(ExerciseController.update.url(editingExercise.value.id), {
+        transformed.patch(ExerciseController.update.url(editingExercise.value.id), {
             preserveScroll: true,
             onSuccess: () => {
                 modalOpen.value = false;
             },
         });
     } else {
-        form.post(ExerciseController.store.url(), {
+        transformed.post(ExerciseController.store.url(), {
             preserveScroll: true,
             onSuccess: () => {
                 modalOpen.value = false;
@@ -90,6 +108,7 @@ function toggleArchive(ex: ExerciseSummary) {
             type: ex.type,
             laterality: ex.laterality,
             default_weight_kg: ex.default_weight_kg,
+            target_duration_seconds: ex.target_duration_seconds ?? null,
             notes: ex.notes,
             is_archived: !ex.is_archived,
         },
@@ -188,6 +207,9 @@ const filteredExercises = computed(() => {
                                         {{ ex.laterality === 'unilateral' ? 'Unilateral (L & R)' : 'Both Sides Together' }}
                                     </Badge>
                                     <Badge variant="outline">Default: {{ formatWeight(ex.default_weight_kg) }}</Badge>
+                                    <Badge v-if="isTimedType(ex.type) && ex.target_duration_seconds" variant="outline">
+                                        Target: {{ formatDuration(ex.target_duration_seconds) }}
+                                    </Badge>
                                     <Badge v-if="ex.is_archived" variant="destructive">Archived</Badge>
                                 </div>
                             </div>
@@ -304,6 +326,28 @@ const filteredExercises = computed(() => {
                             </Button>
                         </div>
                         <InputError :message="form.errors.laterality" />
+                    </div>
+
+                    <div v-if="isTimedForm" class="grid gap-1.5">
+                        <div class="flex items-center justify-between">
+                            <Label for="ex-duration">Target Duration (seconds — optional)</Label>
+                            <span
+                                v-if="parsedTargetDuration !== null"
+                                class="text-xs font-medium text-muted-foreground tabular-nums"
+                            >
+                                {{ formatDuration(parsedTargetDuration) }}
+                            </span>
+                        </div>
+                        <Input
+                            id="ex-duration"
+                            v-model="form.target_duration_seconds"
+                            type="number"
+                            min="1"
+                            max="7200"
+                            placeholder="e.g., 45"
+                            class="min-h-11"
+                        />
+                        <InputError :message="form.errors.target_duration_seconds" />
                     </div>
 
                     <div class="grid gap-1.5">

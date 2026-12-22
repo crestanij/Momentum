@@ -130,6 +130,9 @@ const selectedExerciseIsTimed = computed(() => (selectedExercise.value ? isTimed
 function onExerciseChange() {
     if (!selectedExercise.value) return;
     itemForm.target_weight_kg = selectedExercise.value.default_weight_kg ?? 0;
+    if (isTimedType(selectedExercise.value.type)) {
+        itemForm.target_duration_seconds = selectedExercise.value.target_duration_seconds ?? 45;
+    }
 }
 
 function openAddItem(prog: ProgramDto) {
@@ -140,7 +143,7 @@ function openAddItem(prog: ProgramDto) {
     itemForm.days_of_week = [1, 4];
     itemForm.target_sets = 3;
     itemForm.target_reps = 10;
-    itemForm.target_duration_seconds = 45;
+    itemForm.target_duration_seconds = first?.target_duration_seconds ?? 45;
     itemForm.target_weight_kg = first?.default_weight_kg ?? 0;
     itemModalOpen.value = true;
 }
@@ -152,7 +155,7 @@ function openEditItem(prog: ProgramDto, item: ProgramItemDto) {
     itemForm.days_of_week = [...item.days_of_week];
     itemForm.target_sets = item.target_sets;
     itemForm.target_reps = item.target_reps ?? 10;
-    itemForm.target_duration_seconds = item.target_duration_seconds ?? 45;
+    itemForm.target_duration_seconds = item.target_duration_seconds ?? item.exercise?.target_duration_seconds ?? 45;
     itemForm.target_weight_kg = item.target_weight_kg ?? 0;
     itemModalOpen.value = true;
 }

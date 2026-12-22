@@ -37,6 +37,7 @@ class ProgramController extends Controller
                         'type' => $item->exercise->type,
                         'laterality' => $item->exercise->laterality,
                         'default_weight_kg' => $item->exercise->default_weight_kg,
+                        'target_duration_seconds' => $item->exercise->target_duration_seconds,
                     ] : null,
                     'days_of_week' => array_values(array_map('intval', $item->days_of_week ?? [])),
                     'sort_order' => $item->sort_order,
@@ -52,7 +53,7 @@ class ProgramController extends Controller
             ->where('user_id', $user->id)
             ->where('is_archived', false)
             ->orderBy('name')
-            ->get(['id', 'name', 'type', 'laterality', 'default_weight_kg']);
+            ->get(['id', 'name', 'type', 'laterality', 'default_weight_kg', 'target_duration_seconds']);
 
         return Inertia::render('Programs', [
             'programs' => $programs,
@@ -166,7 +167,7 @@ class ProgramController extends Controller
 
         $exercise = Exercise::findOrFail($validated['exercise_id']);
         if ($exercise->isTimed() && empty($validated['target_duration_seconds'])) {
-            $validated['target_duration_seconds'] = 30;
+            $validated['target_duration_seconds'] = $exercise->target_duration_seconds ?? 30;
         }
         if (! $exercise->isTimed() && empty($validated['target_reps'])) {
             $validated['target_reps'] = 10;

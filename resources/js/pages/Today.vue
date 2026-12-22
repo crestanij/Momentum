@@ -716,6 +716,9 @@ const totalCompletedToday = computed(() => {
                                         <CardTitle class="text-base">{{ ex.name }}</CardTitle>
                                         <Badge variant="secondary">{{ exerciseTypeLabel(ex.type) }}</Badge>
                                         <Badge v-if="ex.laterality === 'unilateral'" variant="outline">Left &amp; Right</Badge>
+                                        <Badge v-if="isTimedType(ex.type) && ex.target_duration_seconds" variant="outline">
+                                            Target: {{ formatDuration(ex.target_duration_seconds) }}
+                                        </Badge>
                                         <Badge v-if="recentExerciseIds.includes(ex.id)" variant="outline" class="border-emerald-500/40 text-emerald-600 dark:text-emerald-400">
                                             Recent
                                         </Badge>
