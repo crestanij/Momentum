@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\LegacyImportController;
 use App\Http\Controllers\Admin\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,4 +12,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('/users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+
+    Route::get('/legacy-import', [LegacyImportController::class, 'index'])->name('legacy-import.index');
+    Route::post('/legacy-import/upload', [LegacyImportController::class, 'upload'])->name('legacy-import.upload');
+    Route::post('/legacy-import/preview', [LegacyImportController::class, 'preview'])->name('legacy-import.preview');
+    Route::post('/legacy-import/execute', [LegacyImportController::class, 'execute'])->name('legacy-import.execute');
 });
