@@ -8,11 +8,11 @@ import { today } from '@routes/index';
 import { index as insightsIndex } from '@routes/insights/index';
 import { index as statsIndex } from '@routes/stats/index';
 import { Head, Link } from '@inertiajs/vue3';
-import { AlertTriangle, BarChart3, Flame, Lightbulb, Scale, Sparkles, TrendingUp, Trophy } from '@lucide/vue';
+import { AlertTriangle, BarChart3, Dumbbell, Flame, Lightbulb, Scale, Sparkles, TrendingUp, Trophy } from '@lucide/vue';
 
 interface InsightCard {
     id: string;
-    category: 'imbalance' | 'worm_pace' | 'pb_readiness' | 'progression' | 'neglected';
+    category: 'imbalance_volume' | 'imbalance_strength' | 'monthly_comparison' | 'pb_readiness' | 'progression' | 'neglected';
     severity: 'positive' | 'info' | 'warning';
     title: string;
     detail: string;
@@ -33,10 +33,12 @@ const breadcrumbs: BreadcrumbItem[] = [{ title: 'Insights', href: insightsIndex.
 
 function categoryLabel(cat: InsightCard['category']): string {
     switch (cat) {
-        case 'imbalance':
-            return 'L/R Balance';
-        case 'worm_pace':
-            return 'Catch the Worm';
+        case 'imbalance_volume':
+            return 'L/R Balance - Volume';
+        case 'imbalance_strength':
+            return 'L/R Balance - Strength';
+        case 'monthly_comparison':
+            return 'Monthly Comparison';
         case 'pb_readiness':
             return 'PB Radar';
         case 'progression':
@@ -48,9 +50,11 @@ function categoryLabel(cat: InsightCard['category']): string {
 
 function categoryIcon(cat: InsightCard['category']) {
     switch (cat) {
-        case 'imbalance':
+        case 'imbalance_volume':
             return Scale;
-        case 'worm_pace':
+        case 'imbalance_strength':
+            return Dumbbell;
+        case 'monthly_comparison':
             return TrendingUp;
         case 'pb_readiness':
             return Trophy;
@@ -70,7 +74,7 @@ function categoryIcon(cat: InsightCard['category']) {
             <div>
                 <h1 class="text-2xl font-bold tracking-tight">Training Insights</h1>
                 <p class="text-sm text-muted-foreground">
-                    Live analysis of unilateral balance, monthly worm pace, PB readiness, and programme progression.
+                    Live analysis of unilateral volume &amp; strength balance, monthly comparison, PB readiness, and programme progression.
                 </p>
             </div>
 
@@ -109,7 +113,7 @@ function categoryIcon(cat: InsightCard['category']) {
                 <Lightbulb class="mx-auto size-10 text-muted-foreground/60" />
                 <h2 class="mt-3 text-base font-semibold">Keep logging to unlock insights</h2>
                 <p class="mt-1 text-sm text-muted-foreground">
-                    As you log sets across days and sides, Momentum will highlight Left/Right imbalances, worm pace, and PB readiness here.
+                    As you log sets across days and sides, Momentum will highlight Left/Right volume &amp; strength balance, monthly comparison, and PB readiness here.
                 </p>
                 <Button as-child class="mt-4 min-h-11">
                     <Link :href="today.url()">

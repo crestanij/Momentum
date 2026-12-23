@@ -15,6 +15,14 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'version' => file_exists(base_path('VERSION'))
+        ? trim((string) file_get_contents(base_path('VERSION')))
+        : '0.2.0',
+
+    'build_sha' => env('APP_BUILD_SHA'),
+
+    'build_date' => env('APP_BUILD_DATE'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

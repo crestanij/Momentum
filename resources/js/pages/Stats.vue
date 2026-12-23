@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { exerciseTypeLabel, formatDuration, isTimedType } from '@/lib/momentum';
+import { exerciseTypeLabel, formatDuration, formatPbDate, isTimedType } from '@/lib/momentum';
 import type { BreadcrumbItem, ExercisePbs, ExerciseType, Laterality } from '@/types';
 import { index as exercisesIndex } from '@routes/exercises/index';
 import { index as historyIndex } from '@routes/history/index';
@@ -91,8 +91,8 @@ watch(
     () => props.stats?.worm.series,
     (series) => {
         if (!series) return;
-        // Default: enable current month + up to 3 most recent months for clarity
-        enabledMonths.value = new Set(series.slice(0, 4).map((s) => s.month));
+        // Default: show all months
+        enabledMonths.value = new Set(series.map((s) => s.month));
     },
     { immediate: true },
 );
@@ -344,12 +344,12 @@ function onHeatmapClick(params: unknown) {
 
 <template>
     <AppLayout :breadcrumbs="breadcrumbs">
-        <Head title="Stats & Catch the Worm" />
+        <Head title="Stats" />
 
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 md:p-6">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h1 class="text-2xl font-bold tracking-tight">Stats &amp; Catch the Worm</h1>
+                    <h1 class="text-2xl font-bold tracking-tight">Stats</h1>
                     <p class="text-sm text-muted-foreground">
                         Track cumulative monthly curves, daily frequency, and annual consistency per exercise.
                     </p>
@@ -359,7 +359,7 @@ function onHeatmapClick(params: unknown) {
                     <select
                         :value="stats.exercise.id"
                         class="h-11 rounded-lg border border-input bg-background px-3 py-2 text-sm font-medium"
-                        @change="reloadWith({ exercise_id: Number(($event.target as HTMLSelectElement).value), side: 'combined' })"
+                        @change="reloadWith({ exercise_id: Number(($event.target as HTMLSelectElement).value), side: 'combined', metric: 'volume' })"
                     >
                         <option v-for="ex in exercises" :key="ex.id" :value="ex.id">
                             {{ ex.name }} ({{ exerciseTypeLabel(ex.type) }}){{ ex.is_archived ? ' · Archived' : '' }}
@@ -371,7 +371,7 @@ function onHeatmapClick(params: unknown) {
             <div v-if="!stats" class="rounded-xl border border-dashed border-border p-10 text-center">
                 <BarChart3 class="mx-auto size-10 text-muted-foreground/60" />
                 <h2 class="mt-3 text-base font-semibold">No exercises to graph yet</h2>
-                <p class="mt-1 text-sm text-muted-foreground">Create an exercise in your library and log sets to see your Worm graph.</p>
+                <p class="mt-1 text-sm text-muted-foreground">Create an exercise in your library and log sets to see your monthly comparison graph.</p>
                 <Button as-child class="mt-4 min-h-11">
                     <Link :href="exercisesIndex.url()">Open Exercise Library</Link>
                 </Button>
@@ -439,13 +439,35 @@ function onHeatmapClick(params: unknown) {
                             </CardDescription>
                             <CardTitle class="text-base">
                                 <template v-if="stats.exercise.laterality === 'unilateral'">
-                                    <div class="space-y-0.5 text-sm">
-                                        <div>L: {{ stats.kpis.pbs.left?.headline_label ?? '—' }}</div>
-                                        <div>R: {{ stats.kpis.pbs.right?.headline_label ?? '—' }}</div>
+                                    <div class="space-y-1 text-sm">
+                                        <div>
+                                            <span>L: {{ stats.kpis.pbs.left?.headline_label ?? '—' }}</span>
+                                            <span
+                                                v-if="formatPbDate(stats.kpis.pbs.left?.headline_date)"
+                                                class="ml-1.5 text-xs font-normal text-muted-foreground"
+                                            >
+                                                ({{ formatPbDate(stats.kpis.pbs.left?.headline_date) }})
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <span>R: {{ stats.kpis.pbs.right?.headline_label ?? '—' }}</span>
+                                            <span
+                                                v-if="formatPbDate(stats.kpis.pbs.right?.headline_date)"
+                                                class="ml-1.5 text-xs font-normal text-muted-foreground"
+                                            >
+                                                ({{ formatPbDate(stats.kpis.pbs.right?.headline_date) }})
+                                            </span>
+                                        </div>
                                     </div>
                                 </template>
                                 <template v-else>
-                                    {{ stats.kpis.pbs.both?.headline_label ?? '—' }}
+                                    <div>{{ stats.kpis.pbs.both?.headline_label ?? '—' }}</div>
+                                    <p
+                                        v-if="formatPbDate(stats.kpis.pbs.both?.headline_date)"
+                                        class="mt-0.5 text-xs font-normal text-muted-foreground"
+                                    >
+                                        Set {{ formatPbDate(stats.kpis.pbs.both?.headline_date) }}
+                                    </p>
                                 </template>
                             </CardTitle>
                         </CardHeader>
@@ -485,14 +507,14 @@ function onHeatmapClick(params: unknown) {
                     </Card>
                 </div>
 
-                <!-- CHART 1: CATCH THE WORM -->
+                <!-- CHART 1: MONTHLY COMPARISON -->
                 <Card>
                     <CardHeader>
                         <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                             <div>
-                                <CardTitle>Catch the Worm — Cumulative Monthly Volume</CardTitle>
+                                <CardTitle>Monthly Comparison — Cumulative Volume</CardTitle>
                                 <CardDescription>
-                                    Compare this month's climb day-by-day against previous months. Toggle months below to focus your race.
+                                    Compare this month's cumulative progress day-by-day against previous months. Toggle months below to focus your view.
                                 </CardDescription>
                             </div>
                             <div class="flex flex-wrap items-center gap-1.5">

@@ -103,9 +103,12 @@ class MomentumTest extends TestCase
         $this->assertSame(40, $pbs['right']['overall_duration_pb']['duration_seconds']);
 
         $insights = $insightsService->buildInsights($user);
-        $imbalance = collect($insights['insights'])->firstWhere('category', 'imbalance');
-        $this->assertNotNull($imbalance);
-        $this->assertStringContainsString('Right side trails', $imbalance['title']);
+        $volumeImbalance = collect($insights['insights'])->firstWhere('category', 'imbalance_volume');
+        $strengthImbalance = collect($insights['insights'])->firstWhere('category', 'imbalance_strength');
+        $this->assertNotNull($volumeImbalance);
+        $this->assertNotNull($strengthImbalance);
+        $this->assertStringContainsString('Right side trails', $volumeImbalance['title']);
+        $this->assertStringContainsString('Right side is', $strengthImbalance['title']);
     }
 
     public function test_multi_user_isolation_prevents_cross_user_access(): void

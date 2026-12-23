@@ -1,9 +1,18 @@
 <script setup lang="ts">
+import ThemeBackdrop from '@/components/ThemeBackdrop.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { useAppearance } from '@/composables/useAppearance';
-import { exerciseTypeLabel, formatDuration, formatWeight, weightKey } from '@/lib/momentum';
+import { exerciseTypeLabel, formatDuration, formatPbDate, formatWeight, weightKey } from '@/lib/momentum';
 import type { ExercisePbs, ExerciseSummary, Side } from '@/types';
 import WorkoutLogController from '@actions/App/Http/Controllers/WorkoutLogController';
 import { Head, router } from '@inertiajs/vue3';
@@ -70,6 +79,12 @@ const activePbSeconds = computed(() => {
     const key = weightKey(weightKg.value);
     const sideSummary = props.pbs?.[side.value];
     return sideSummary?.per_weight_pbs?.[key]?.value ?? 0;
+});
+
+const activePbDate = computed(() => {
+    const key = weightKey(weightKg.value);
+    const sideSummary = props.pbs?.[side.value];
+    return formatPbDate(sideSummary?.per_weight_pbs?.[key]?.date ?? sideSummary?.overall_duration_pb?.date);
 });
 
 const overallSidePbSeconds = computed(() => props.pbs?.[side.value]?.overall_duration_pb?.duration_seconds ?? 0);
@@ -261,8 +276,17 @@ function resetTimer() {
     pbCelebrated.value = false;
 }
 
-function saveSet(switchToOtherSide: boolean) {
+const pendingSaveSwitch = ref<boolean | null>(null);
+
+function requestSaveSet(switchToOtherSide: boolean) {
     if (adjustedSeconds.value < 1) return;
+    pendingSaveSwitch.value = switchToOtherSide;
+}
+
+function confirmSaveSet() {
+    if (pendingSaveSwitch.value === null || adjustedSeconds.value < 1) return;
+    const switchToOtherSide = pendingSaveSwitch.value;
+    pendingSaveSwitch.value = null;
     saving.value = true;
     const savedSide = side.value;
 
@@ -311,14 +335,11 @@ onBeforeUnmount(() => {
     <div class="relative flex min-h-dvh flex-col justify-between overflow-hidden bg-background px-4 py-4 text-foreground sm:px-6 sm:py-6">
         <Head :title="`Timer · ${exercise.name}`" />
 
-        <!-- Subtle ambient celebration / Concept A aura -->
+        <!-- Subtle ambient celebration / Theme backdrop -->
+        <ThemeBackdrop />
         <div
             v-if="pbCelebrated && phase === 'running'"
             class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.22),transparent_65%)] animate-pulse"
-        />
-        <div
-            v-else
-            class="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(16,185,129,0.09),transparent_58%)] dark:bg-[radial-gradient(circle_at_50%_42%,rgba(16,185,129,0.14),transparent_58%)]"
         />
 
         <!-- Top Bar -->
@@ -427,9 +448,11 @@ onBeforeUnmount(() => {
                         {{ activePbSeconds > 0 ? formatDuration(activePbSeconds) : 'No PB Yet' }}
                     </p>
                     <p class="mt-0.5 text-xs text-muted-foreground">
-                        <template v-if="activePbSeconds > 0">At {{ formatWeight(weightKg) }}</template>
+                        <template v-if="activePbSeconds > 0">
+                            At {{ formatWeight(weightKg) }}<template v-if="activePbDate"> · {{ activePbDate }}</template>
+                        </template>
                         <template v-else-if="overallSidePbSeconds > 0">
-                            Best overall: {{ formatDuration(overallSidePbSeconds) }}
+                            Best overall: {{ formatDuration(overallSidePbSeconds) }}<template v-if="activePbDate"> · {{ activePbDate }}</template>
                         </template>
                         <template v-else>First set sets PB</template>
                     </p>
@@ -648,7 +671,7 @@ onBeforeUnmount(() => {
                         type="button"
                         class="min-h-12 flex-1 bg-emerald-500 font-bold text-neutral-950 hover:bg-emerald-400"
                         :disabled="saving"
-                        @click="saveSet(false)"
+                        @click="requestSaveSet(false)"
                     >
                         <Check class="mr-2 size-4" />
                         Save Set ({{ formatWeight(weightKg) }})
@@ -658,12 +681,39 @@ onBeforeUnmount(() => {
                         type="button"
                         class="min-h-12 flex-1 bg-amber-400 font-bold text-neutral-950 hover:bg-amber-300"
                         :disabled="saving"
-                        @click="saveSet(true)"
+                        @click="requestSaveSet(true)"
                     >
                         Save &amp; Switch to {{ side === 'left' ? 'Right' : 'Left' }}
                     </Button>
                 </div>
             </div>
         </footer>
+
+        <!-- Pre-Save Confirmation Dialog -->
+        <Dialog :open="pendingSaveSwitch !== null" @update:open="if (!$event) pendingSaveSwitch = null;">
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Confirm Timed Set</DialogTitle>
+                    <DialogDescription>
+                        Log <strong>{{ formatDuration(adjustedSeconds) }}</strong> ({{ formatWeight(weightKg) }})
+                        for <strong>{{ exercise.name }}</strong>
+                        <template v-if="exercise.laterality === 'unilateral'">
+                            on your <strong class="capitalize">{{ side }}</strong> side
+                        </template>?
+                    </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                    <Button type="button" variant="outline" @click="pendingSaveSwitch = null">Cancel</Button>
+                    <Button
+                        type="button"
+                        class="bg-emerald-600 text-white hover:bg-emerald-700"
+                        :disabled="saving"
+                        @click="confirmSaveSet"
+                    >
+                        Confirm &amp; Save
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     </div>
 </template>

@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\LoginAttempt;
 use App\Models\User;
+use App\Services\LoginAttemptService;
 use App\Services\UserManagementService;
 use Closure;
 use Illuminate\Http\Request;
@@ -14,7 +16,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class VerifyCloudflareAccess
 {
-    public function __construct(private readonly UserManagementService $userManagement) {}
+    public function __construct(
+        private readonly UserManagementService $userManagement,
+        private readonly LoginAttemptService $loginAttempts,
+    ) {}
     public function handle(Request $request, Closure $next): Response
     {
         if (! config('services.cloudflare_access.enabled') || $request->is('up')) {
@@ -46,15 +51,39 @@ class VerifyCloudflareAccess
         if ($email !== null && $email !== '' && (! Auth::check() || mb_strtolower((string) Auth::user()?->email) !== $email)) {
             $user = User::query()->whereRaw('LOWER(email) = ?', [$email])->first();
             if (! $user) {
+                if (User::query()->exists()) {
+                    $this->loginAttempts->record(
+                        request: $request,
+                        email: $email,
+                        status: LoginAttempt::STATUS_FAILED,
+                        authMethod: LoginAttempt::METHOD_CLOUDFLARE_ACCESS,
+                        failureReason: 'invite_only_unregistered',
+                    );
+
+                    return $this->unauthorized(
+                        $request,
+                        'Momentum is invite-only. Please ask an administrator to create your account.',
+                    );
+                }
+
                 $user = $this->userManagement->createUser(
                     name: (string) ($claims['name'] ?? Str::before($email, '@')),
                     email: $email,
                     password: Str::random(48),
+                    isAdmin: true,
                     markEmailVerified: true,
                 );
             }
 
             Auth::login($user, remember: true);
+
+            $this->loginAttempts->record(
+                request: $request,
+                email: $user->email,
+                status: LoginAttempt::STATUS_SUCCESS,
+                user: $user,
+                authMethod: LoginAttempt::METHOD_CLOUDFLARE_ACCESS,
+            );
         }
 
         return $next($request);

@@ -40,6 +40,11 @@ class StatsService
             ->orderBy('logged_at')
             ->get();
 
+        $hasWeightedLogs = $allLogs->contains(fn (WorkoutLog $log) => (float) $log->weight_kg > 0);
+        if ($exercise->isTimed() || ! $hasWeightedLogs) {
+            $metric = 'volume';
+        }
+
         $filteredLogs = $this->filterLogsBySide($allLogs, $exercise, $sideFilter);
 
         $worm = $this->buildWormSeries($exercise, $filteredLogs, $allLogs, $sideFilter, $metric, $today);
@@ -70,7 +75,7 @@ class StatsService
                 'bar_month' => $selectedBarMonth,
             ],
             'unit_label' => $this->unitLabel($exercise, $metric),
-            'has_weighted_logs' => $allLogs->contains(fn (WorkoutLog $log) => (float) $log->weight_kg > 0),
+            'has_weighted_logs' => $hasWeightedLogs,
             'available_months' => $availableMonths,
             'worm' => $worm,
             'daily_bars' => $dailyBars,

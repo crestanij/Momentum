@@ -43,6 +43,22 @@ export function getSidePbLabel(pbs: ExercisePbs | undefined, side: Side): string
     return pbs?.[side]?.headline_label ?? null;
 }
 
+export function formatPbDate(isoDate: string | null | undefined): string | null {
+    if (!isoDate) return null;
+    const parts = isoDate.split('-').map(Number);
+    if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) {
+        return isoDate;
+    }
+    const [y, m, d] = parts;
+    const date = new Date(Date.UTC(y, m - 1, d));
+    return date.toLocaleDateString(undefined, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+    });
+}
+
 export function localTodayIso(): string {
     const now = new Date();
     const y = now.getFullYear();

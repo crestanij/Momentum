@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import AdminLayout from '@/layouts/admin/Layout.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem, ExerciseType, Laterality, SharedData } from '@/types';
 import LegacyImportController from '@actions/App/Http/Controllers/Admin/LegacyImportController';
@@ -388,7 +389,8 @@ function typeLabel(type: ExerciseType): string {
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head title="Admin — Legacy Import" />
 
-        <div class="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 md:p-6">
+        <AdminLayout>
+            <div class="flex flex-col gap-5">
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <div class="flex items-center gap-2">
@@ -773,6 +775,7 @@ function typeLabel(type: ExerciseType): string {
                     </CardContent>
                 </Card>
             </template>
-        </div>
+            </div>
+        </AdminLayout>
     </AppLayout>
 </template>

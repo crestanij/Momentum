@@ -20,6 +20,7 @@ class User extends Authenticatable
      */
     protected $attributes = [
         'appearance' => 'system',
+        'theme' => 'emerald_aura',
     ];
 
     /**

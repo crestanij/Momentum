@@ -20,16 +20,22 @@ class AppearanceController extends Controller
     }
 
     /**
-     * Update the user's color mode preference.
+     * Update the user's color mode and/or background theme preference.
      */
     public function update(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'appearance' => ['required', 'string', Rule::in(['light', 'dark', 'system'])],
+            'appearance' => ['sometimes', 'string', Rule::in(['light', 'dark', 'system'])],
+            'theme' => ['sometimes', 'string', Rule::in(['none', 'emerald_aura', 'midnight_aurora'])],
         ]);
 
         $user = $request->user();
-        $user->appearance = $validated['appearance'];
+        if (array_key_exists('appearance', $validated)) {
+            $user->appearance = $validated['appearance'];
+        }
+        if (array_key_exists('theme', $validated)) {
+            $user->theme = $validated['theme'];
+        }
         $user->save();
 
         return back();

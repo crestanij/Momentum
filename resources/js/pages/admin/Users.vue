@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import AdminLayout from '@/layouts/admin/Layout.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem, SharedData } from '@/types';
 import AdminUserController from '@actions/App/Http/Controllers/Admin/UserController';
@@ -248,7 +249,8 @@ function formatCreatedAt(iso: string | null): string {
     <AppLayout :breadcrumbs="breadcrumbs">
         <Head title="User Management — Admin" />
 
-        <div class="mx-auto w-full max-w-5xl space-y-6 px-4 py-6 md:px-6">
+        <AdminLayout>
+            <div class="space-y-6">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div class="space-y-1">
                     <div class="flex items-center gap-2">
@@ -632,5 +634,6 @@ function formatCreatedAt(iso: string | null): string {
                 </DialogFooter>
             </DialogContent>
         </Dialog>
+        </AdminLayout>
     </AppLayout>
 </template>

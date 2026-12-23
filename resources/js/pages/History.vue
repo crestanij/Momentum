@@ -106,9 +106,32 @@ function submitEditSet() {
     });
 }
 
-function deleteSet(logId: number) {
-    if (!window.confirm('Delete this logged set?')) return;
-    router.delete(WorkoutLogController.destroy.url(logId), { preserveScroll: true });
+const pendingDelete = ref<{ id: number; exerciseName: string; summary: string } | null>(null);
+const deletingSet = ref(false);
+const backfillConfirmOpen = ref(false);
+
+function requestDeleteSet(exercise: ExerciseSummary, set: LoggedSet) {
+    const metric = isTimedType(exercise.type) ? formatDuration(set.duration_seconds) : `${set.reps} reps`;
+    const sideLabel = set.side !== 'both' ? ` (${set.side === 'left' ? 'Left' : 'Right'})` : '';
+    pendingDelete.value = {
+        id: set.id,
+        exerciseName: exercise.name,
+        summary: `Set ${set.set_number}${sideLabel}: ${metric} · ${formatWeight(set.weight_kg)}`,
+    };
+}
+
+function confirmDeleteSet() {
+    if (!pendingDelete.value) return;
+    deletingSet.value = true;
+    router.delete(WorkoutLogController.destroy.url(pendingDelete.value.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            pendingDelete.value = null;
+        },
+        onFinish: () => {
+            deletingSet.value = false;
+        },
+    });
 }
 
 // Backfill Past Set Modal
@@ -140,9 +163,14 @@ function onBackfillExerciseChange() {
 }
 
 function submitBackfill() {
+    backfillConfirmOpen.value = true;
+}
+
+function confirmBackfill() {
     backfillForm.post(WorkoutLogController.store.url(), {
         preserveScroll: true,
         onSuccess: () => {
+            backfillConfirmOpen.value = false;
             backfillOpen.value = false;
         },
     });
@@ -337,7 +365,7 @@ function confirmImport() {
                                     <button
                                         type="button"
                                         class="rounded p-0.5 text-muted-foreground hover:text-destructive"
-                                        @click="deleteSet(set.id)"
+                                        @click="requestDeleteSet(group.exercise, set)"
                                         title="Delete set"
                                     >
                                         <Trash2 class="size-3" />
@@ -526,6 +554,54 @@ function confirmImport() {
                         </Button>
                     </DialogFooter>
                 </form>
+            </DialogContent>
+        </Dialog>
+
+        <!-- Backfill Confirmation Dialog -->
+        <Dialog :open="backfillConfirmOpen" @update:open="backfillConfirmOpen = $event">
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Confirm Backfill Set</DialogTitle>
+                    <DialogDescription v-if="backfillExercise">
+                        Log
+                        <strong>
+                            {{ isTimedType(backfillExercise.type) ? formatDuration(backfillForm.duration_seconds) : `${backfillForm.reps} reps` }}
+                        </strong>
+                        · <strong>{{ formatWeight(backfillForm.weight_kg) }}</strong>
+                        for <strong>{{ backfillExercise.name }}</strong>
+                        on <strong>{{ backfillForm.logged_for_date }}</strong>?
+                    </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                    <Button type="button" variant="outline" @click="backfillConfirmOpen = false">Cancel</Button>
+                    <Button
+                        type="button"
+                        class="bg-emerald-600 text-white hover:bg-emerald-700"
+                        :disabled="backfillForm.processing"
+                        @click="confirmBackfill"
+                    >
+                        Confirm &amp; Log Set
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+
+        <!-- Delete Set Confirmation Dialog -->
+        <Dialog :open="pendingDelete !== null" @update:open="if (!$event) pendingDelete = null;">
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Delete logged set?</DialogTitle>
+                    <DialogDescription v-if="pendingDelete">
+                        Remove <strong>{{ pendingDelete.summary }}</strong> from <strong>{{ pendingDelete.exerciseName }}</strong>?
+                        Personal bests will be recalculated automatically.
+                    </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                    <Button type="button" variant="outline" @click="pendingDelete = null">Cancel</Button>
+                    <Button type="button" variant="destructive" :disabled="deletingSet" @click="confirmDeleteSet">
+                        {{ deletingSet ? 'Deleting...' : 'Delete Set' }}
+                    </Button>
+                </DialogFooter>
             </DialogContent>
         </Dialog>
     </AppLayout>

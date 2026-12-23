@@ -2,9 +2,17 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { exerciseTypeLabel, formatDuration, formatWeight, isTimedType, shiftIsoDate } from '@/lib/momentum';
+import { exerciseTypeLabel, formatDuration, formatPbDate, formatWeight, isTimedType, shiftIsoDate } from '@/lib/momentum';
 import type { BreadcrumbItem, ExerciseSummary, LoggedSet, Side } from '@/types';
 import ExerciseController from '@actions/App/Http/Controllers/ExerciseController';
 import ProgramController from '@actions/App/Http/Controllers/ProgramController';
@@ -102,6 +110,25 @@ function goToday() {
     router.visit(today.url({ query: { mode: activeMode.value } }), { preserveScroll: true });
 }
 
+interface PendingLogPayload {
+    key: string;
+    exercise: ExerciseSummary;
+    programItemId: number | null;
+    side: Side;
+    reps: number;
+    weightKg: number;
+}
+
+interface PendingDeletePayload {
+    id: number;
+    exerciseName: string;
+    summary: string;
+}
+
+const pendingLog = ref<PendingLogPayload | null>(null);
+const pendingDelete = ref<PendingDeletePayload | null>(null);
+const deletingSet = ref(false);
+
 function logRepsSet(
     key: string,
     exercise: ExerciseSummary,
@@ -110,19 +137,35 @@ function logRepsSet(
     defaultWeight: number,
 ) {
     const draft = getDraft(key, defaultReps, defaultWeight, exercise.laterality);
-    submittingKey.value = key;
+    pendingLog.value = {
+        key,
+        exercise,
+        programItemId,
+        side: exercise.laterality === 'unilateral' ? draft.side : 'both',
+        reps: Math.max(1, Math.round(draft.reps)),
+        weightKg: Math.max(0, Number(draft.weight) || 0),
+    };
+}
+
+function confirmLogRepsSet() {
+    if (!pendingLog.value) return;
+    const payload = pendingLog.value;
+    submittingKey.value = payload.key;
     router.post(
         WorkoutLogController.store.url(),
         {
-            exercise_id: exercise.id,
-            program_item_id: programItemId,
+            exercise_id: payload.exercise.id,
+            program_item_id: payload.programItemId,
             logged_for_date: props.date,
-            side: exercise.laterality === 'unilateral' ? draft.side : 'both',
-            reps: Math.max(1, Math.round(draft.reps)),
-            weight_kg: Math.max(0, Number(draft.weight) || 0),
+            side: payload.side,
+            reps: payload.reps,
+            weight_kg: payload.weightKg,
         },
         {
             preserveScroll: true,
+            onSuccess: () => {
+                pendingLog.value = null;
+            },
             onFinish: () => {
                 submittingKey.value = null;
             },
@@ -130,9 +173,27 @@ function logRepsSet(
     );
 }
 
-function deleteSet(logId: number) {
-    router.delete(WorkoutLogController.destroy.url(logId), {
+function requestDeleteSet(exercise: ExerciseSummary, set: LoggedSet) {
+    const metric = isTimedType(exercise.type) ? formatDuration(set.duration_seconds) : `${set.reps} reps`;
+    const sideLabel = set.side !== 'both' ? ` (${set.side === 'left' ? 'Left' : 'Right'})` : '';
+    pendingDelete.value = {
+        id: set.id,
+        exerciseName: exercise.name,
+        summary: `Set ${set.set_number}${sideLabel}: ${metric} · ${formatWeight(set.weight_kg)}`,
+    };
+}
+
+function confirmDeleteSet() {
+    if (!pendingDelete.value) return;
+    deletingSet.value = true;
+    router.delete(WorkoutLogController.destroy.url(pendingDelete.value.id), {
         preserveScroll: true,
+        onSuccess: () => {
+            pendingDelete.value = null;
+        },
+        onFinish: () => {
+            deletingSet.value = false;
+        },
     });
 }
 
@@ -336,12 +397,18 @@ const totalCompletedToday = computed(() => {
                                             class="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2.5 py-1 font-medium text-amber-700 dark:text-amber-300"
                                         >
                                             <Trophy class="size-3" /> L PB: {{ item.pbs.left.headline_label }}
+                                            <span v-if="formatPbDate(item.pbs.left.headline_date)" class="opacity-75">
+                                                · {{ formatPbDate(item.pbs.left.headline_date) }}
+                                            </span>
                                         </span>
                                         <span
                                             v-if="item.pbs?.right?.headline_label"
                                             class="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2.5 py-1 font-medium text-amber-700 dark:text-amber-300"
                                         >
                                             <Trophy class="size-3" /> R PB: {{ item.pbs.right.headline_label }}
+                                            <span v-if="formatPbDate(item.pbs.right.headline_date)" class="opacity-75">
+                                                · {{ formatPbDate(item.pbs.right.headline_date) }}
+                                            </span>
                                         </span>
                                     </template>
                                     <span
@@ -349,6 +416,9 @@ const totalCompletedToday = computed(() => {
                                         class="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2.5 py-1 font-medium text-amber-700 dark:text-amber-300"
                                     >
                                         <Trophy class="size-3" /> PB: {{ item.pbs.both.headline_label }}
+                                        <span v-if="formatPbDate(item.pbs.both.headline_date)" class="opacity-75">
+                                            · {{ formatPbDate(item.pbs.both.headline_date) }}
+                                        </span>
                                     </span>
                                 </div>
                             </div>
@@ -412,7 +482,7 @@ const totalCompletedToday = computed(() => {
                                     <button
                                         type="button"
                                         class="ml-1 rounded p-0.5 text-muted-foreground hover:bg-destructive/15 hover:text-destructive"
-                                        @click="deleteSet(set.id)"
+                                        @click="requestDeleteSet(item.exercise, set)"
                                         title="Remove set"
                                     >
                                         <Trash2 class="size-3" />
@@ -663,7 +733,7 @@ const totalCompletedToday = computed(() => {
                                     <button
                                         type="button"
                                         class="ml-1 text-muted-foreground hover:text-destructive"
-                                        @click="deleteSet(set.id)"
+                                        @click="requestDeleteSet(group.exercise, set)"
                                     >
                                         <Trash2 class="size-3" />
                                     </button>
@@ -731,12 +801,18 @@ const totalCompletedToday = computed(() => {
                                             class="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2.5 py-1 font-medium text-amber-700 dark:text-amber-300"
                                         >
                                             <Trophy class="size-3" /> L: {{ ex.pbs.left.headline_label }}
+                                            <span v-if="formatPbDate(ex.pbs.left.headline_date)" class="opacity-75">
+                                                · {{ formatPbDate(ex.pbs.left.headline_date) }}
+                                            </span>
                                         </span>
                                         <span
                                             v-if="ex.pbs?.right?.headline_label"
                                             class="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2.5 py-1 font-medium text-amber-700 dark:text-amber-300"
                                         >
                                             <Trophy class="size-3" /> R: {{ ex.pbs.right.headline_label }}
+                                            <span v-if="formatPbDate(ex.pbs.right.headline_date)" class="opacity-75">
+                                                · {{ formatPbDate(ex.pbs.right.headline_date) }}
+                                            </span>
                                         </span>
                                     </template>
                                     <span
@@ -744,6 +820,9 @@ const totalCompletedToday = computed(() => {
                                         class="inline-flex items-center gap-1 rounded-full bg-amber-500/12 px-2.5 py-1 font-medium text-amber-700 dark:text-amber-300"
                                     >
                                         <Trophy class="size-3" /> PB: {{ ex.pbs.both.headline_label }}
+                                        <span v-if="formatPbDate(ex.pbs.both.headline_date)" class="opacity-75">
+                                            · {{ formatPbDate(ex.pbs.both.headline_date) }}
+                                        </span>
                                     </span>
                                 </div>
                             </div>
@@ -764,7 +843,7 @@ const totalCompletedToday = computed(() => {
                                     </span>
                                     <span class="text-muted-foreground">· {{ formatWeight(set.weight_kg) }}</span>
                                     <Trophy v-if="set.is_pb" class="size-3.5 text-amber-500" />
-                                    <button type="button" class="ml-1 text-muted-foreground hover:text-destructive" @click="deleteSet(set.id)">
+                                    <button type="button" class="ml-1 text-muted-foreground hover:text-destructive" @click="requestDeleteSet(ex, set)">
                                         <Trash2 class="size-3" />
                                     </button>
                                 </div>
@@ -853,5 +932,51 @@ const totalCompletedToday = computed(() => {
                 </div>
             </template>
         </div>
+
+        <!-- Pre-Save Set Confirmation Dialog -->
+        <Dialog :open="pendingLog !== null" @update:open="if (!$event) pendingLog = null;">
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Confirm Set</DialogTitle>
+                    <DialogDescription v-if="pendingLog">
+                        Log <strong>{{ pendingLog.reps }} reps</strong> · <strong>{{ formatWeight(pendingLog.weightKg) }}</strong>
+                        for <strong>{{ pendingLog.exercise.name }}</strong>
+                        <template v-if="pendingLog.side !== 'both'">
+                            (<span class="capitalize">{{ pendingLog.side }}</span> side)
+                        </template>?
+                    </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                    <Button type="button" variant="outline" @click="pendingLog = null">Cancel</Button>
+                    <Button
+                        type="button"
+                        class="bg-emerald-600 text-white hover:bg-emerald-700"
+                        :disabled="submittingKey !== null"
+                        @click="confirmLogRepsSet"
+                    >
+                        Confirm &amp; Log Set
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+
+        <!-- Delete Set Confirmation Dialog -->
+        <Dialog :open="pendingDelete !== null" @update:open="if (!$event) pendingDelete = null;">
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Delete logged set?</DialogTitle>
+                    <DialogDescription v-if="pendingDelete">
+                        Remove <strong>{{ pendingDelete.summary }}</strong> from <strong>{{ pendingDelete.exerciseName }}</strong>?
+                        Personal bests will be recalculated automatically.
+                    </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                    <Button type="button" variant="outline" @click="pendingDelete = null">Cancel</Button>
+                    <Button type="button" variant="destructive" :disabled="deletingSet" @click="confirmDeleteSet">
+                        {{ deletingSet ? 'Deleting...' : 'Delete Set' }}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     </AppLayout>
 </template>

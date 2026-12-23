@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Exercise;
+use App\Services\DataTransferService;
 use App\Services\PersonalBestService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -107,5 +110,87 @@ class ExerciseController extends Controller
         $exercise->delete();
 
         return back()->with('status', 'Exercise deleted.');
+    }
+
+    public function export(Request $request, DataTransferService $transfer): HttpResponse
+    {
+        $payload = $transfer->exportExercisesJson($request->user());
+        $filename = 'momentum-exercises-'.now()->format('Y-m-d').'.json';
+
+        return response(
+            json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
+            200,
+            [
+                'Content-Type' => 'application/json',
+                'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+            ],
+        );
+    }
+
+    public function previewImport(Request $request, DataTransferService $transfer): JsonResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'max:5120'],
+        ]);
+
+        $payload = $this->parseExerciseJsonFile($request);
+        if ($payload === null) {
+            return response()->json([
+                'message' => 'Could not parse JSON file. Expected a Momentum exercise library export.',
+            ], 422);
+        }
+
+        $summary = $transfer->importExercisesJson($request->user(), $payload, dryRun: true);
+
+        return response()->json([
+            'summary' => $summary,
+        ]);
+    }
+
+    public function import(Request $request, DataTransferService $transfer): RedirectResponse
+    {
+        $request->validate([
+            'file' => ['required', 'file', 'max:5120'],
+        ]);
+
+        $payload = $this->parseExerciseJsonFile($request);
+        if ($payload === null) {
+            return back()->withErrors(['file' => 'Invalid JSON exercise library file.']);
+        }
+
+        $stats = $transfer->importExercisesJson($request->user(), $payload, dryRun: false);
+
+        return back()->with(
+            'status',
+            "Library import complete: {$stats['exercises_created']} added, {$stats['exercises_skipped']} skipped (already exist).",
+        );
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    private function parseExerciseJsonFile(Request $request): ?array
+    {
+        $file = $request->file('file');
+        if (! $file) {
+            return null;
+        }
+
+        $content = file_get_contents($file->getRealPath()) ?: '';
+        $decoded = json_decode($content, true);
+
+        if (! is_array($decoded)) {
+            return null;
+        }
+
+        if (isset($decoded['exercises']) && is_array($decoded['exercises'])) {
+            return $decoded;
+        }
+
+        if (array_is_list($decoded)) {
+            return ['exercises' => $decoded];
+        }
+
+        return null;
     }
 }

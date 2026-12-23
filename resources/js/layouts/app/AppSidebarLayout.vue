@@ -3,6 +3,7 @@ import AppContent from '@/components/AppContent.vue';
 import AppShell from '@/components/AppShell.vue';
 import AppSidebar from '@/components/AppSidebar.vue';
 import AppSidebarHeader from '@/components/AppSidebarHeader.vue';
+import ThemeBackdrop from '@/components/ThemeBackdrop.vue';
 import { useAppearance } from '@/composables/useAppearance';
 import type { BreadcrumbItemType, SharedData } from '@/types';
 import { today } from '@routes/index';
@@ -47,11 +48,8 @@ const isCurrent = (href: string) => {
 <template>
     <AppShell variant="sidebar">
         <AppSidebar />
-        <AppContent variant="sidebar" class="relative min-h-dvh pb-24 md:pb-8">
-            <div
-                aria-hidden="true"
-                class="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_65%_70%_at_80%_-10%,rgba(16,185,129,0.09),transparent_70%)] dark:bg-[radial-gradient(ellipse_65%_70%_at_80%_-10%,rgba(16,185,129,0.13),transparent_70%)]"
-            />
+        <AppContent variant="sidebar" class="relative min-h-dvh overflow-x-hidden pb-24 md:pb-8">
+            <ThemeBackdrop />
             <AppSidebarHeader :breadcrumbs="breadcrumbs" />
 
             <div

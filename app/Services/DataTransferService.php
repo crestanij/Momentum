@@ -95,6 +95,114 @@ class DataTransferService
         ];
     }
 
+    /**
+     * Export only the user's Exercise Library as a versioned JSON array.
+     *
+     * @return array<string, mixed>
+     */
+    public function exportExercisesJson(User $user): array
+    {
+        $exercises = Exercise::query()
+            ->where('user_id', $user->id)
+            ->orderBy('name')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Exercise $ex) => [
+                'name' => $ex->name,
+                'type' => $ex->type,
+                'laterality' => $ex->laterality,
+                'default_weight_kg' => $ex->default_weight_kg,
+                'target_duration_seconds' => $ex->target_duration_seconds,
+                'notes' => $ex->notes,
+                'is_archived' => $ex->is_archived,
+            ])
+            ->values()
+            ->all();
+
+        return [
+            'app' => 'Momentum',
+            'kind' => 'exercise_library',
+            'version' => 1,
+            'exported_at' => now()->toIso8601String(),
+            'exercises' => $exercises,
+        ];
+    }
+
+    /**
+     * Import exercises from a JSON library payload, skipping existing exercises on name collision.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array{exercises_created: int, exercises_skipped: int}
+     */
+    public function importExercisesJson(User $user, array $payload, bool $dryRun = false): array
+    {
+        $rawList = isset($payload['exercises']) && is_array($payload['exercises'])
+            ? $payload['exercises']
+            : (array_is_list($payload) ? $payload : []);
+
+        $stats = [
+            'exercises_created' => 0,
+            'exercises_skipped' => 0,
+        ];
+
+        $run = function () use ($user, $rawList, $dryRun, &$stats) {
+            $exerciseMap = Exercise::query()
+                ->where('user_id', $user->id)
+                ->get()
+                ->keyBy(fn (Exercise $e) => mb_strtolower(trim($e->name)));
+
+            foreach ($rawList as $rawEx) {
+                if (! is_array($rawEx)) {
+                    continue;
+                }
+                $name = trim((string) ($rawEx['name'] ?? ''));
+                if ($name === '') {
+                    continue;
+                }
+                $key = mb_strtolower($name);
+                if ($exerciseMap->has($key)) {
+                    $stats['exercises_skipped']++;
+                    continue;
+                }
+
+                $stats['exercises_created']++;
+                if (! $dryRun) {
+                    $type = in_array($rawEx['type'] ?? '', [Exercise::TYPE_REPS, Exercise::TYPE_TIMED_HOLD, Exercise::TYPE_STRETCH], true)
+                        ? $rawEx['type']
+                        : Exercise::TYPE_REPS;
+                    $isTimed = in_array($type, [Exercise::TYPE_TIMED_HOLD, Exercise::TYPE_STRETCH], true);
+                    $targetDuration = isset($rawEx['target_duration_seconds']) && (int) $rawEx['target_duration_seconds'] > 0
+                        ? (int) $rawEx['target_duration_seconds']
+                        : null;
+
+                    $created = Exercise::create([
+                        'user_id' => $user->id,
+                        'name' => mb_substr($name, 0, 120),
+                        'type' => $type,
+                        'laterality' => ($rawEx['laterality'] ?? '') === Exercise::LATERALITY_UNILATERAL
+                            ? Exercise::LATERALITY_UNILATERAL
+                            : Exercise::LATERALITY_BILATERAL,
+                        'default_weight_kg' => max(0.0, (float) ($rawEx['default_weight_kg'] ?? 0)),
+                        'target_duration_seconds' => $isTimed ? $targetDuration : null,
+                        'notes' => isset($rawEx['notes']) && $rawEx['notes'] !== '' ? (string) $rawEx['notes'] : null,
+                        'is_archived' => (bool) ($rawEx['is_archived'] ?? false),
+                    ]);
+                    $exerciseMap->put($key, $created);
+                } else {
+                    $exerciseMap->put($key, new Exercise(['name' => $name]));
+                }
+            }
+        };
+
+        if ($dryRun) {
+            $run();
+        } else {
+            DB::transaction($run);
+        }
+
+        return $stats;
+    }
+
     public function exportCsv(User $user): string
     {
         $handle = fopen('php://temp', 'r+');

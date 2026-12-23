@@ -13,7 +13,7 @@ class UserManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_first_registered_user_becomes_admin_and_second_does_not(): void
+    public function test_first_registered_user_becomes_admin_and_subsequent_registration_is_blocked(): void
     {
         $this->post('/register', [
             'name' => 'First User',
@@ -32,11 +32,10 @@ class UserManagementTest extends TestCase
             'email' => 'second@example.com',
             'password' => 'password123',
             'password_confirmation' => 'password123',
-            'is_admin' => true, // Attempt privilege escalation via mass assignment
-        ])->assertRedirect(route('today', absolute: false));
+            'is_admin' => true,
+        ])->assertForbidden();
 
-        $second = User::where('email', 'second@example.com')->firstOrFail();
-        $this->assertFalse($second->is_admin);
+        $this->assertDatabaseMissing('users', ['email' => 'second@example.com']);
     }
 
     public function test_non_admin_cannot_access_admin_routes(): void

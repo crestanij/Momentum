@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\ExerciseController::index
- * @see app/Http/Controllers/ExerciseController.php:15
+ * @see app/Http/Controllers/ExerciseController.php:18
  * @route '/exercises'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\ExerciseController::index
- * @see app/Http/Controllers/ExerciseController.php:15
+ * @see app/Http/Controllers/ExerciseController.php:18
  * @route '/exercises'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ExerciseController::index
- * @see app/Http/Controllers/ExerciseController.php:15
+ * @see app/Http/Controllers/ExerciseController.php:18
  * @route '/exercises'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\ExerciseController::index
- * @see app/Http/Controllers/ExerciseController.php:15
+ * @see app/Http/Controllers/ExerciseController.php:18
  * @route '/exercises'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\ExerciseController::index
- * @see app/Http/Controllers/ExerciseController.php:15
+ * @see app/Http/Controllers/ExerciseController.php:18
  * @route '/exercises'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\ExerciseController::index
- * @see app/Http/Controllers/ExerciseController.php:15
+ * @see app/Http/Controllers/ExerciseController.php:18
  * @route '/exercises'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\ExerciseController::index
- * @see app/Http/Controllers/ExerciseController.php:15
+ * @see app/Http/Controllers/ExerciseController.php:18
  * @route '/exercises'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -78,8 +78,141 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     index.form = indexForm
 /**
+* @see \App\Http\Controllers\ExerciseController::exportMethod
+ * @see app/Http/Controllers/ExerciseController.php:115
+ * @route '/exercises/export'
+ */
+export const exportMethod = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: exportMethod.url(options),
+    method: 'get',
+})
+
+exportMethod.definition = {
+    methods: ["get","head"],
+    url: '/exercises/export',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\ExerciseController::exportMethod
+ * @see app/Http/Controllers/ExerciseController.php:115
+ * @route '/exercises/export'
+ */
+exportMethod.url = (options?: RouteQueryOptions) => {
+    return exportMethod.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\ExerciseController::exportMethod
+ * @see app/Http/Controllers/ExerciseController.php:115
+ * @route '/exercises/export'
+ */
+exportMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: exportMethod.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\ExerciseController::exportMethod
+ * @see app/Http/Controllers/ExerciseController.php:115
+ * @route '/exercises/export'
+ */
+exportMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: exportMethod.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\ExerciseController::exportMethod
+ * @see app/Http/Controllers/ExerciseController.php:115
+ * @route '/exercises/export'
+ */
+    const exportMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: exportMethod.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\ExerciseController::exportMethod
+ * @see app/Http/Controllers/ExerciseController.php:115
+ * @route '/exercises/export'
+ */
+        exportMethodForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: exportMethod.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\ExerciseController::exportMethod
+ * @see app/Http/Controllers/ExerciseController.php:115
+ * @route '/exercises/export'
+ */
+        exportMethodForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: exportMethod.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    exportMethod.form = exportMethodForm
+/**
+* @see \App\Http\Controllers\ExerciseController::importMethod
+ * @see app/Http/Controllers/ExerciseController.php:150
+ * @route '/exercises/import'
+ */
+export const importMethod = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: importMethod.url(options),
+    method: 'post',
+})
+
+importMethod.definition = {
+    methods: ["post"],
+    url: '/exercises/import',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\ExerciseController::importMethod
+ * @see app/Http/Controllers/ExerciseController.php:150
+ * @route '/exercises/import'
+ */
+importMethod.url = (options?: RouteQueryOptions) => {
+    return importMethod.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\ExerciseController::importMethod
+ * @see app/Http/Controllers/ExerciseController.php:150
+ * @route '/exercises/import'
+ */
+importMethod.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: importMethod.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\ExerciseController::importMethod
+ * @see app/Http/Controllers/ExerciseController.php:150
+ * @route '/exercises/import'
+ */
+    const importMethodForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: importMethod.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\ExerciseController::importMethod
+ * @see app/Http/Controllers/ExerciseController.php:150
+ * @route '/exercises/import'
+ */
+        importMethodForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: importMethod.url(options),
+            method: 'post',
+        })
+    
+    importMethod.form = importMethodForm
+/**
 * @see \App\Http\Controllers\ExerciseController::store
- * @see app/Http/Controllers/ExerciseController.php:44
+ * @see app/Http/Controllers/ExerciseController.php:47
  * @route '/exercises'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +227,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\ExerciseController::store
- * @see app/Http/Controllers/ExerciseController.php:44
+ * @see app/Http/Controllers/ExerciseController.php:47
  * @route '/exercises'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -103,7 +236,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ExerciseController::store
- * @see app/Http/Controllers/ExerciseController.php:44
+ * @see app/Http/Controllers/ExerciseController.php:47
  * @route '/exercises'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +246,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\ExerciseController::store
- * @see app/Http/Controllers/ExerciseController.php:44
+ * @see app/Http/Controllers/ExerciseController.php:47
  * @route '/exercises'
  */
     const storeForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +256,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\ExerciseController::store
- * @see app/Http/Controllers/ExerciseController.php:44
+ * @see app/Http/Controllers/ExerciseController.php:47
  * @route '/exercises'
  */
         storeForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +267,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\ExerciseController::update
- * @see app/Http/Controllers/ExerciseController.php:72
+ * @see app/Http/Controllers/ExerciseController.php:75
  * @route '/exercises/{exercise}'
  */
 export const update = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -149,7 +282,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\ExerciseController::update
- * @see app/Http/Controllers/ExerciseController.php:72
+ * @see app/Http/Controllers/ExerciseController.php:75
  * @route '/exercises/{exercise}'
  */
 update.url = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -182,7 +315,7 @@ update.url = (args: { exercise: number | { id: number } } | [exercise: number | 
 
 /**
 * @see \App\Http\Controllers\ExerciseController::update
- * @see app/Http/Controllers/ExerciseController.php:72
+ * @see app/Http/Controllers/ExerciseController.php:75
  * @route '/exercises/{exercise}'
  */
 update.patch = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -192,7 +325,7 @@ update.patch = (args: { exercise: number | { id: number } } | [exercise: number 
 
     /**
 * @see \App\Http\Controllers\ExerciseController::update
- * @see app/Http/Controllers/ExerciseController.php:72
+ * @see app/Http/Controllers/ExerciseController.php:75
  * @route '/exercises/{exercise}'
  */
     const updateForm = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -207,7 +340,7 @@ update.patch = (args: { exercise: number | { id: number } } | [exercise: number 
 
             /**
 * @see \App\Http\Controllers\ExerciseController::update
- * @see app/Http/Controllers/ExerciseController.php:72
+ * @see app/Http/Controllers/ExerciseController.php:75
  * @route '/exercises/{exercise}'
  */
         updateForm.patch = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -223,7 +356,7 @@ update.patch = (args: { exercise: number | { id: number } } | [exercise: number 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\ExerciseController::destroy
- * @see app/Http/Controllers/ExerciseController.php:103
+ * @see app/Http/Controllers/ExerciseController.php:106
  * @route '/exercises/{exercise}'
  */
 export const destroy = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -238,7 +371,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\ExerciseController::destroy
- * @see app/Http/Controllers/ExerciseController.php:103
+ * @see app/Http/Controllers/ExerciseController.php:106
  * @route '/exercises/{exercise}'
  */
 destroy.url = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -271,7 +404,7 @@ destroy.url = (args: { exercise: number | { id: number } } | [exercise: number |
 
 /**
 * @see \App\Http\Controllers\ExerciseController::destroy
- * @see app/Http/Controllers/ExerciseController.php:103
+ * @see app/Http/Controllers/ExerciseController.php:106
  * @route '/exercises/{exercise}'
  */
 destroy.delete = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -281,7 +414,7 @@ destroy.delete = (args: { exercise: number | { id: number } } | [exercise: numbe
 
     /**
 * @see \App\Http\Controllers\ExerciseController::destroy
- * @see app/Http/Controllers/ExerciseController.php:103
+ * @see app/Http/Controllers/ExerciseController.php:106
  * @route '/exercises/{exercise}'
  */
     const destroyForm = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -296,7 +429,7 @@ destroy.delete = (args: { exercise: number | { id: number } } | [exercise: numbe
 
             /**
 * @see \App\Http\Controllers\ExerciseController::destroy
- * @see app/Http/Controllers/ExerciseController.php:103
+ * @see app/Http/Controllers/ExerciseController.php:106
  * @route '/exercises/{exercise}'
  */
         destroyForm.delete = (args: { exercise: number | { id: number } } | [exercise: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -312,6 +445,8 @@ destroy.delete = (args: { exercise: number | { id: number } } | [exercise: numbe
     destroy.form = destroyForm
 const exercises = {
     index: Object.assign(index, index),
+export: Object.assign(exportMethod, exportMethod),
+import: Object.assign(importMethod, importMethod),
 store: Object.assign(store, store),
 update: Object.assign(update, update),
 destroy: Object.assign(destroy, destroy),

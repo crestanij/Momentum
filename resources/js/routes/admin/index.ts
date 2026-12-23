@@ -1,6 +1,8 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 import users from './users'
+import loginLogs from './login-logs'
 import legacyImport from './legacy-import'
+import about from './about'
 /**
 * @see \Illuminate\Routing\RedirectController::__invoke
  * @see vendor/laravel/framework/src/Illuminate/Routing/RedirectController.php:19
@@ -192,7 +194,9 @@ index.options = (options?: RouteQueryOptions): RouteDefinition<'options'> => ({
 const admin = {
     index: Object.assign(index, index),
 users: Object.assign(users, users),
+loginLogs: Object.assign(loginLogs, loginLogs),
 legacyImport: Object.assign(legacyImport, legacyImport),
+about: Object.assign(about, about),
 }
 
 export default admin

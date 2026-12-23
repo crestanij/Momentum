@@ -16,6 +16,8 @@ RUN npm ci && npm run build
 
 FROM php:8.4-fpm-alpine AS runtime
 ARG TARGETARCH
+ARG APP_BUILD_SHA=""
+ARG APP_BUILD_DATE=""
 WORKDIR /var/www/html
 
 RUN apk add --no-cache \
@@ -50,6 +52,8 @@ ENV PORT=8080 \
     APP_NAME=Momentum \
     APP_ENV=production \
     APP_DEBUG=false \
+    APP_BUILD_SHA=${APP_BUILD_SHA} \
+    APP_BUILD_DATE=${APP_BUILD_DATE} \
     DB_CONNECTION=sqlite \
     DB_DATABASE=/data/database.sqlite \
     SESSION_DRIVER=database \

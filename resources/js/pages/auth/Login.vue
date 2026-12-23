@@ -15,6 +15,7 @@ import { LoaderCircle } from '@lucide/vue';
 defineProps<{
     status?: string;
     canResetPassword: boolean;
+    canRegister?: boolean;
 }>();
 
 const form = useForm({
@@ -85,7 +86,7 @@ const submit = () => {
                 </Button>
             </div>
 
-            <div class="text-center text-sm text-muted-foreground">
+            <div v-if="canRegister" class="text-center text-sm text-muted-foreground">
                 Don't have an account?
                 <TextLink :href="register.url()" :tabindex="5">Sign up</TextLink>
             </div>

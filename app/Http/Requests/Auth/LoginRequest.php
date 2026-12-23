@@ -2,6 +2,9 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\LoginAttempt;
+use App\Models\User;
+use App\Services\LoginAttemptService;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -41,8 +44,18 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        $loginAttempts = app(LoginAttemptService::class);
+        $email = (string) $this->input('email', '');
+
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+
+            $loginAttempts->record(
+                request: $this,
+                email: $email,
+                status: LoginAttempt::STATUS_FAILED,
+                failureReason: 'invalid_credentials',
+            );
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
@@ -50,6 +63,14 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+
+        $user = Auth::user();
+        $loginAttempts->record(
+            request: $this,
+            email: $user instanceof User ? $user->email : $email,
+            status: LoginAttempt::STATUS_SUCCESS,
+            user: $user instanceof User ? $user : null,
+        );
     }
 
     /**
@@ -62,6 +83,13 @@ class LoginRequest extends FormRequest
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
+
+        app(LoginAttemptService::class)->record(
+            request: $this,
+            email: (string) $this->input('email', ''),
+            status: LoginAttempt::STATUS_THROTTLED,
+            failureReason: 'rate_limited',
+        );
 
         event(new Lockout($this));
 

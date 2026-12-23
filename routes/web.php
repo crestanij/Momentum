@@ -19,6 +19,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/timer/{exercise}', TimerController::class)->name('timer.show');
 
     Route::get('/exercises', [ExerciseController::class, 'index'])->name('exercises.index');
+    Route::get('/exercises/export', [ExerciseController::class, 'export'])->name('exercises.export');
+    Route::post('/exercises/import/preview', [ExerciseController::class, 'previewImport'])->name('exercises.import.preview');
+    Route::post('/exercises/import', [ExerciseController::class, 'import'])->name('exercises.import');
     Route::post('/exercises', [ExerciseController::class, 'store'])->name('exercises.store');
     Route::patch('/exercises/{exercise}', [ExerciseController::class, 'update'])->name('exercises.update');
     Route::delete('/exercises/{exercise}', [ExerciseController::class, 'destroy'])->name('exercises.destroy');

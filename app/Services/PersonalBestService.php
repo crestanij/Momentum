@@ -299,6 +299,7 @@ class PersonalBestService
                         $bestOverall['weight_kg'] > 0 ? ' @ '.self::weightKey($bestOverall['weight_kg']).'kg' : ' · BW'
                     )
                     : null,
+                'headline_date' => $bestOverall['date'] ?? null,
             ];
         }
 
@@ -342,10 +343,13 @@ class PersonalBestService
         ksort($perWeight, SORT_NUMERIC);
 
         $headline = null;
+        $headlineDate = null;
         if ($bestE1rm !== null) {
             $headline = "{$bestE1rm['reps']} × ".self::weightKey($bestE1rm['weight_kg'])."kg ({$bestE1rm['e1rm']}kg e1RM)";
+            $headlineDate = $bestE1rm['date'] ?? null;
         } elseif ($bestBw !== null) {
             $headline = "{$bestBw['reps']} reps · BW";
+            $headlineDate = $bestBw['date'] ?? null;
         }
 
         return [
@@ -354,6 +358,7 @@ class PersonalBestService
             'weighted_e1rm_pb' => $bestE1rm,
             'per_weight_pbs' => $perWeight,
             'headline_label' => $headline,
+            'headline_date' => $headlineDate,
         ];
     }
 

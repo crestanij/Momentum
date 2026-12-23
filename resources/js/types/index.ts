@@ -27,6 +27,7 @@ export interface SharedData {
 }
 
 export type Appearance = 'light' | 'dark' | 'system';
+export type BackgroundTheme = 'none' | 'emerald_aura' | 'midnight_aurora';
 
 export interface User {
     id: number;
@@ -34,6 +35,7 @@ export interface User {
     email: string;
     is_admin: boolean;
     appearance?: Appearance;
+    theme?: BackgroundTheme;
     avatar?: string;
     email_verified_at: string | null;
     created_at: string;
@@ -51,6 +53,7 @@ export interface SidePbSummary {
     overall_duration_pb?: { duration_seconds: number; weight_kg: number; date?: string | null } | null;
     per_weight_pbs: Record<string, { weight_kg: number; value: number; date?: string | null }>;
     headline_label: string | null;
+    headline_date?: string | null;
 }
 
 export type ExercisePbs = Partial<Record<Side, SidePbSummary>>;

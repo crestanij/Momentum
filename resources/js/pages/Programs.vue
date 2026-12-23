@@ -210,7 +210,7 @@ function dayLabels(days: number[]): string {
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight">Programmes</h1>
                     <p class="text-sm text-muted-foreground">
-                        Schedule exercises by day of the week and define target sets, reps/duration, and default weight.
+                        Schedule exercises by day of the week and define target sets and reps/duration.
                     </p>
                 </div>
                 <Button class="min-h-11 bg-emerald-600 text-white hover:bg-emerald-700" @click="openCreateProgram">

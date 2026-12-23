@@ -45,7 +45,7 @@ class InsightsService
 
         $insights = [];
 
-        // 1. Unilateral Left/Right Imbalance Alerts (last 30 days)
+        // 1. Unilateral Left/Right Imbalance Alerts (last 30 days: Volume & Strength)
         foreach ($exercises as $exercise) {
             if (! $exercise->isUnilateral()) {
                 continue;
@@ -55,10 +55,14 @@ class InsightsService
                 fn (WorkoutLog $log) => $log->exercise_id === $exercise->id && $log->logged_for_date->gte($thirtyDaysAgo)
             );
 
-            $leftTotal = $recent->where('side', WorkoutLog::SIDE_LEFT)->sum(
+            $leftLogs = $recent->where('side', WorkoutLog::SIDE_LEFT);
+            $rightLogs = $recent->where('side', WorkoutLog::SIDE_RIGHT);
+
+            // 1a. Volume Imbalance
+            $leftTotal = $leftLogs->sum(
                 fn (WorkoutLog $log) => $exercise->isTimed() ? (int) $log->duration_seconds : (int) $log->reps
             );
-            $rightTotal = $recent->where('side', WorkoutLog::SIDE_RIGHT)->sum(
+            $rightTotal = $rightLogs->sum(
                 fn (WorkoutLog $log) => $exercise->isTimed() ? (int) $log->duration_seconds : (int) $log->reps
             );
 
@@ -72,18 +76,66 @@ class InsightsService
                     $leading = $leftTotal < $rightTotal ? 'Right' : 'Left';
                     $unit = $exercise->isTimed() ? 's' : ' reps';
                     $insights[] = [
-                        'id' => "imbalance-{$exercise->id}",
-                        'category' => 'imbalance',
+                        'id' => "imbalance-volume-{$exercise->id}",
+                        'category' => 'imbalance_volume',
                         'severity' => $gapPct >= 20 ? 'warning' : 'info',
-                        'title' => "{$exercise->name}: {$lagging} side trails by {$gapPct}%",
+                        'title' => "{$exercise->name}: {$lagging} side trails in volume by {$gapPct}%",
                         'detail' => "Over the last 30 days, {$leading} logged {$maxSide}{$unit} vs {$lagging} {$minSide}{$unit}. Consider starting sets with your {$lagging} side.",
                         'exercise_id' => $exercise->id,
                     ];
                 }
             }
+
+            // 1b. Strength / Peak Performance Imbalance (requires both sides logged in last 30 days)
+            if ($leftLogs->isNotEmpty() && $rightLogs->isNotEmpty()) {
+                if ($exercise->isTimed()) {
+                    $leftPeak = (float) ($leftLogs->max('duration_seconds') ?? 0);
+                    $rightPeak = (float) ($rightLogs->max('duration_seconds') ?? 0);
+                    $formatPeak = fn (float $v): string => PersonalBestService::formatDuration((int) round($v));
+                    $metricDesc = 'longest hold';
+                } else {
+                    $hasWeighted = $recent->contains(fn (WorkoutLog $l) => (float) $l->weight_kg > 0 && (int) $l->reps > 0);
+                    if ($hasWeighted) {
+                        $leftPeak = (float) ($leftLogs
+                            ->filter(fn (WorkoutLog $l) => (float) $l->weight_kg > 0 && (int) $l->reps > 0)
+                            ->map(fn (WorkoutLog $l) => PersonalBestService::epleyE1rm((float) $l->weight_kg, (int) $l->reps))
+                            ->max() ?? 0.0);
+                        $rightPeak = (float) ($rightLogs
+                            ->filter(fn (WorkoutLog $l) => (float) $l->weight_kg > 0 && (int) $l->reps > 0)
+                            ->map(fn (WorkoutLog $l) => PersonalBestService::epleyE1rm((float) $l->weight_kg, (int) $l->reps))
+                            ->max() ?? 0.0);
+                        $formatPeak = fn (float $v): string => round($v, 1).'kg e1RM';
+                        $metricDesc = 'peak estimated 1RM';
+                    } else {
+                        $leftPeak = (float) ($leftLogs->max('reps') ?? 0);
+                        $rightPeak = (float) ($rightLogs->max('reps') ?? 0);
+                        $formatPeak = fn (float $v): string => ((int) round($v)).' reps';
+                        $metricDesc = 'best single set';
+                    }
+                }
+
+                $maxPeak = max($leftPeak, $rightPeak);
+                $minPeak = min($leftPeak, $rightPeak);
+
+                if ($maxPeak > 0 && $minPeak > 0) {
+                    $strengthGapPct = (int) round((($maxPeak - $minPeak) / $maxPeak) * 100);
+                    if ($strengthGapPct >= 10) {
+                        $lagging = $leftPeak < $rightPeak ? 'Left' : 'Right';
+                        $leading = $leftPeak < $rightPeak ? 'Right' : 'Left';
+                        $insights[] = [
+                            'id' => "imbalance-strength-{$exercise->id}",
+                            'category' => 'imbalance_strength',
+                            'severity' => $strengthGapPct >= 20 ? 'warning' : 'info',
+                            'title' => "{$exercise->name}: {$lagging} side is {$strengthGapPct}% weaker",
+                            'detail' => "Over the last 30 days, {$leading} reached {$formatPeak($maxPeak)} vs {$lagging} {$formatPeak($minPeak)} ({$metricDesc}). Match working sets to your {$lagging} side to close the gap.",
+                            'exercise_id' => $exercise->id,
+                        ];
+                    }
+                }
+            }
         }
 
-        // 2. "Catch the Worm" Monthly Pace Forecast
+        // 2. Monthly Comparison Pace Forecast
         $currentMonthKey = $today->format('Y-m');
         $lastMonthKey = $today->subMonthNoOverflow()->format('Y-m');
         $dayOfMonth = $today->day;
@@ -107,20 +159,20 @@ class InsightsService
                 $unit = $exercise->isTimed() ? 's' : ' reps';
                 if ($diff > 0) {
                     $insights[] = [
-                        'id' => "worm-ahead-{$exercise->id}",
-                        'category' => 'worm_pace',
+                        'id' => "monthly-ahead-{$exercise->id}",
+                        'category' => 'monthly_comparison',
                         'severity' => 'positive',
-                        'title' => "{$exercise->name}: Ahead of last month's worm (+{$diff}{$unit})",
+                        'title' => "{$exercise->name}: Ahead of last month (+{$diff}{$unit})",
                         'detail' => "At day {$dayOfMonth}, you're at {$currentToDate}{$unit} vs {$lastMonthSameDay}{$unit} at this point last month.",
                         'exercise_id' => $exercise->id,
                     ];
                 } elseif ($diff < 0) {
                     $behind = abs($diff);
                     $insights[] = [
-                        'id' => "worm-behind-{$exercise->id}",
-                        'category' => 'worm_pace',
+                        'id' => "monthly-behind-{$exercise->id}",
+                        'category' => 'monthly_comparison',
                         'severity' => 'info',
-                        'title' => "{$exercise->name}: {$behind}{$unit} behind last month's worm",
+                        'title' => "{$exercise->name}: {$behind}{$unit} behind last month",
                         'detail' => "You've logged {$currentToDate}{$unit} so far this month vs {$lastMonthSameDay}{$unit} by day {$dayOfMonth} last month.",
                         'exercise_id' => $exercise->id,
                     ];
