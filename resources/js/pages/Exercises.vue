@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ExerciseGuideDialog from '@/components/ExerciseGuideDialog.vue';
 import InputError from '@/components/InputError.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { resolveExerciseGuide, type ExerciseGuide } from '@/data/exerciseGuides';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { exerciseTypeLabel, formatDuration, formatPbDate, formatWeight, isTimedType } from '@/lib/momentum';
 import type { BreadcrumbItem, ExerciseSummary, ExerciseType, Laterality } from '@/types';
@@ -21,7 +23,7 @@ import { exportMethod as exercisesExport, importMethod as exercisesImport, index
 import { preview as exercisesImportPreview } from '@routes/exercises/import/index';
 import { index as statsIndex } from '@routes/stats/index';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Archive, ArchiveRestore, BarChart3, Download, Dumbbell, FileUp, Pencil, Plus, Search, Trash2, Trophy } from '@lucide/vue';
+import { Archive, ArchiveRestore, BarChart3, BookOpen, Download, Dumbbell, FileUp, Pencil, Plus, Search, Trash2, Trophy } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 const props = defineProps<{
@@ -35,6 +37,32 @@ const typeFilter = ref<'all' | ExerciseType>('all');
 const showArchived = ref(false);
 const modalOpen = ref(false);
 const editingExercise = ref<ExerciseSummary | null>(null);
+const guideModalOpen = ref(false);
+const guideExercise = ref<ExerciseSummary | null>(null);
+const guideData = ref<ExerciseGuide | null>(null);
+
+const guideByExerciseId = computed(() => {
+    const map = new Map<number, ExerciseGuide>();
+    for (const ex of props.exercises) {
+        const match = resolveExerciseGuide(ex);
+        if (match) {
+            map.set(ex.id, match);
+        }
+    }
+    return map;
+});
+
+function getGuide(ex: ExerciseSummary): ExerciseGuide | null {
+    return guideByExerciseId.value.get(ex.id) ?? null;
+}
+
+function openGuide(ex: ExerciseSummary) {
+    const match = getGuide(ex);
+    if (!match) return;
+    guideExercise.value = ex;
+    guideData.value = match;
+    guideModalOpen.value = true;
+}
 
 const form = useForm({
     name: '',
@@ -46,6 +74,14 @@ const form = useForm({
 });
 
 const isTimedForm = computed(() => isTimedType(form.type));
+const matchedFormGuide = computed(() =>
+    resolveExerciseGuide({
+        name: form.name,
+        type: form.type,
+        laterality: form.laterality,
+        default_weight_kg: Number(form.default_weight_kg) || 0,
+    }),
+);
 const parsedTargetDuration = computed(() => {
     if (form.target_duration_seconds === '') return null;
     const n = Number(form.target_duration_seconds);
@@ -344,6 +380,10 @@ const filteredExercises = computed(() => {
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <Button v-if="getGuide(ex)" variant="outline" size="sm" class="min-h-10" @click="openGuide(ex)">
+                                <BookOpen class="mr-1.5 size-3.5" />
+                                Guide
+                            </Button>
                             <Button variant="outline" size="sm" as-child class="min-h-10">
                                 <Link :href="statsIndex.url({ query: { exercise_id: ex.id } })">
                                     <BarChart3 class="mr-1.5 size-3.5" />
@@ -380,6 +420,9 @@ const filteredExercises = computed(() => {
                     <div class="grid gap-1.5">
                         <Label for="ex-name">Exercise Name</Label>
                         <Input id="ex-name" v-model="form.name" required placeholder="e.g., Bulgarian Split Squat" class="min-h-11" />
+                        <p v-if="matchedFormGuide" class="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                            ✓ Animated form guide matched: {{ matchedFormGuide.title }}
+                        </p>
                         <InputError :message="form.errors.name" />
                     </div>
 
@@ -525,5 +568,11 @@ const filteredExercises = computed(() => {
                 </DialogFooter>
             </DialogContent>
         </Dialog>
+        <!-- Exercise Form Guide Dialog -->
+        <ExerciseGuideDialog
+            v-model:open="guideModalOpen"
+            :exercise="guideExercise"
+            :guide="guideData"
+        />
     </AppLayout>
 </template>
