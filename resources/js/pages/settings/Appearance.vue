@@ -5,7 +5,7 @@ import { Check } from '@lucide/vue';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import { BACKGROUND_THEMES, useAppearance } from '@/composables/useAppearance';
-import type { BackgroundTheme, BreadcrumbItem } from '@/types';
+import type { BreadcrumbItem } from '@/types';
 
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
@@ -18,18 +18,6 @@ const breadcrumbItems: BreadcrumbItem[] = [
 ];
 
 const { backgroundTheme, updateBackgroundTheme } = useAppearance();
-
-function previewBackgroundClass(value: BackgroundTheme): string {
-    switch (value) {
-        case 'emerald_aura':
-            return 'bg-neutral-950 bg-[radial-gradient(circle_at_50%_45%,rgba(16,185,129,0.42),transparent_68%)]';
-        case 'midnight_aurora':
-            return 'bg-neutral-950 bg-[radial-gradient(circle_at_20%_25%,rgba(16,185,129,0.38),transparent_55%),radial-gradient(circle_at_85%_70%,rgba(99,102,241,0.42),transparent_55%),radial-gradient(circle_at_50%_95%,rgba(6,182,212,0.28),transparent_50%)]';
-        case 'none':
-        default:
-            return 'bg-muted/80';
-    }
-}
 </script>
 
 <template>
@@ -46,15 +34,15 @@ function previewBackgroundClass(value: BackgroundTheme): string {
                 <div class="space-y-4">
                     <HeadingSmall
                         title="Background theme"
-                        description="Apply ambient background artwork across all Momentum pages"
+                        description="Apply ambient background artwork across all Momentum pages (previews adapt to your active Light/Dark mode)"
                     />
 
-                    <div class="grid gap-3 sm:grid-cols-3">
+                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         <button
                             v-for="item in BACKGROUND_THEMES"
                             :key="item.value"
                             type="button"
-                            class="group relative flex flex-col overflow-hidden rounded-xl border text-left transition-all"
+                            class="group relative flex flex-col overflow-hidden rounded-xl border bg-card/85 text-left transition-all"
                             :class="
                                 backgroundTheme === item.value
                                     ? 'border-emerald-500 ring-2 ring-emerald-500/30'
@@ -62,10 +50,26 @@ function previewBackgroundClass(value: BackgroundTheme): string {
                             "
                             @click="updateBackgroundTheme(item.value)"
                         >
-                            <div class="relative h-20 w-full border-b border-border/60" :class="previewBackgroundClass(item.value)">
+                            <div class="relative h-20 w-full overflow-hidden border-b border-border/60 bg-background">
+                                <div
+                                    v-if="item.value !== 'none'"
+                                    class="absolute inset-0"
+                                    :class="`momentum-theme-${item.value}`"
+                                />
+                                <svg
+                                    v-if="item.value === 'terracotta_sun'"
+                                    class="absolute inset-0 h-full w-full opacity-35"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    viewBox="0 0 600 320"
+                                    preserveAspectRatio="xMidYMid slice"
+                                >
+                                    <path d="M-20,275 Q180,205 340,255 T620,215 L620,340 L-20,340 Z" fill="rgba(234,88,12,0.14)" />
+                                    <path d="M-20,300 Q220,245 410,285 T620,255 L620,340 L-20,340 Z" fill="rgba(217,119,6,0.14)" />
+                                    <circle cx="510" cy="68" r="46" fill="none" stroke="rgba(234,88,12,0.28)" stroke-width="1.5" />
+                                </svg>
                                 <span
                                     v-if="backgroundTheme === item.value"
-                                    class="absolute top-2 right-2 inline-flex size-6 items-center justify-center rounded-full bg-emerald-500 text-neutral-950 shadow"
+                                    class="absolute top-2 right-2 z-10 inline-flex size-6 items-center justify-center rounded-full bg-emerald-500 text-neutral-950 shadow"
                                 >
                                     <Check class="size-3.5" />
                                 </span>

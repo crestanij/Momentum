@@ -123,3 +123,301 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* Momentum Background Artwork Themes */
+.momentum-theme-emerald_aura {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(16, 185, 129, 0.11), transparent 58%),
+    radial-gradient(ellipse 70% 75% at 82% -10%, rgba(16, 185, 129, 0.10), transparent 70%);
+}
+.dark .momentum-theme-emerald_aura {
+  background:
+    radial-gradient(circle at 50% 38%, rgba(16, 185, 129, 0.16), transparent 58%),
+    radial-gradient(ellipse 70% 75% at 82% -10%, rgba(16, 185, 129, 0.14), transparent 70%);
+}
+
+.momentum-theme-midnight_aurora {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(16, 185, 129, 0.16), transparent 52%),
+    radial-gradient(circle at 86% 32%, rgba(99, 102, 241, 0.16), transparent 55%),
+    radial-gradient(circle at 46% 92%, rgba(6, 182, 212, 0.12), transparent 52%);
+}
+.dark .momentum-theme-midnight_aurora {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(16, 185, 129, 0.22), transparent 52%),
+    radial-gradient(circle at 86% 32%, rgba(99, 102, 241, 0.22), transparent 55%),
+    radial-gradient(circle at 46% 92%, rgba(34, 211, 238, 0.16), transparent 52%);
+}
+
+.momentum-theme-solar_flare {
+  background:
+    radial-gradient(ellipse 75% 60% at 80% 15%, rgba(245, 158, 11, 0.20), transparent 65%),
+    radial-gradient(ellipse 65% 60% at 15% 88%, rgba(249, 115, 22, 0.16), transparent 65%),
+    radial-gradient(circle at 50% 50%, rgba(253, 186, 116, 0.14), transparent 60%);
+}
+.dark .momentum-theme-solar_flare {
+  background:
+    radial-gradient(ellipse 75% 60% at 80% 15%, rgba(245, 158, 11, 0.28), transparent 65%),
+    radial-gradient(ellipse 65% 60% at 15% 88%, rgba(239, 68, 68, 0.22), transparent 65%),
+    radial-gradient(circle at 50% 50%, rgba(251, 146, 60, 0.12), transparent 60%);
+}
+
+.momentum-theme-deep_ocean {
+  background:
+    linear-gradient(125deg, rgba(6, 182, 212, 0.12) 0%, transparent 45%, rgba(14, 165, 233, 0.10) 70%, transparent 100%),
+    radial-gradient(ellipse 80% 55% at 25% 0%, rgba(20, 184, 166, 0.18), transparent 65%),
+    radial-gradient(ellipse 70% 65% at 85% 95%, rgba(59, 130, 246, 0.16), transparent 65%);
+}
+.dark .momentum-theme-deep_ocean {
+  background:
+    linear-gradient(125deg, rgba(6, 182, 212, 0.15) 0%, transparent 40%, rgba(14, 165, 233, 0.12) 65%, transparent 100%),
+    radial-gradient(ellipse 80% 55% at 25% 0%, rgba(20, 184, 166, 0.26), transparent 65%),
+    radial-gradient(ellipse 70% 65% at 85% 95%, rgba(29, 78, 216, 0.28), transparent 65%);
+}
+
+.momentum-theme-kinetic_grid {
+  background-image:
+    radial-gradient(ellipse 75% 50% at 50% 0%, rgba(16, 185, 129, 0.15), transparent 70%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.065) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  mask-image: radial-gradient(ellipse 95% 85% at 50% 35%, black 35%, transparent 100%);
+}
+.dark .momentum-theme-kinetic_grid {
+  background-image:
+    radial-gradient(ellipse 75% 50% at 50% 0%, rgba(16, 185, 129, 0.22), transparent 70%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  mask-image: radial-gradient(ellipse 95% 85% at 50% 35%, black 35%, transparent 100%);
+}
+
+.momentum-theme-carbon_weave {
+  background-image:
+    radial-gradient(ellipse 70% 55% at 85% 15%, rgba(100, 116, 139, 0.14), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(15, 23, 42, 0.04) 0 2px, transparent 2px 8px),
+    repeating-linear-gradient(-45deg, rgba(15, 23, 42, 0.03) 0 2px, transparent 2px 8px);
+}
+.dark .momentum-theme-carbon_weave {
+  background-image:
+    radial-gradient(ellipse 70% 55% at 85% 15%, rgba(148, 163, 184, 0.18), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 8px),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 8px);
+}
+
+.momentum-theme-sakura_dusk {
+  background:
+    radial-gradient(ellipse 65% 55% at 20% 20%, rgba(244, 114, 182, 0.18), transparent 65%),
+    radial-gradient(ellipse 70% 60% at 82% 75%, rgba(192, 132, 252, 0.18), transparent 65%),
+    radial-gradient(circle at 55% 40%, rgba(253, 164, 175, 0.14), transparent 55%);
+}
+.dark .momentum-theme-sakura_dusk {
+  background:
+    radial-gradient(ellipse 65% 55% at 20% 20%, rgba(244, 114, 182, 0.24), transparent 65%),
+    radial-gradient(ellipse 70% 60% at 82% 75%, rgba(168, 85, 247, 0.26), transparent 65%),
+    radial-gradient(circle at 55% 40%, rgba(251, 113, 133, 0.12), transparent 55%);
+}
+
+.momentum-theme-volcanic_forge {
+  background:
+    radial-gradient(ellipse 90% 40% at 50% 105%, rgba(234, 88, 12, 0.20), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 10% 15%, rgba(245, 158, 11, 0.15), transparent 60%);
+}
+.dark .momentum-theme-volcanic_forge {
+  background:
+    radial-gradient(ellipse 90% 40% at 50% 105%, rgba(234, 88, 12, 0.34), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 10% 15%, rgba(217, 119, 6, 0.18), transparent 60%),
+    linear-gradient(180deg, rgba(12, 10, 9, 0.15) 0%, rgba(124, 45, 18, 0.14) 100%);
+}
+
+.momentum-theme-arctic_mist {
+  background:
+    linear-gradient(160deg, rgba(186, 230, 253, 0.28) 0%, transparent 50%, rgba(167, 243, 208, 0.20) 100%),
+    radial-gradient(ellipse 80% 50% at 75% 15%, rgba(56, 189, 248, 0.16), transparent 65%);
+}
+.dark .momentum-theme-arctic_mist {
+  background:
+    linear-gradient(160deg, rgba(186, 230, 253, 0.16) 0%, transparent 45%, rgba(167, 243, 208, 0.12) 100%),
+    radial-gradient(ellipse 80% 50% at 75% 15%, rgba(125, 211, 252, 0.24), transparent 65%),
+    radial-gradient(ellipse 60% 50% at 15% 80%, rgba(148, 163, 184, 0.18), transparent 65%);
+}
+
+.momentum-theme-sunlit_meadow {
+  background:
+    radial-gradient(ellipse 70% 55% at 85% 10%, rgba(250, 204, 21, 0.20), transparent 60%),
+    radial-gradient(ellipse 75% 60% at 18% 85%, rgba(74, 222, 128, 0.18), transparent 65%),
+    radial-gradient(circle at 50% 55%, rgba(163, 230, 53, 0.12), transparent 60%);
+}
+.dark .momentum-theme-sunlit_meadow {
+  background:
+    radial-gradient(ellipse 70% 55% at 85% 10%, rgba(250, 204, 21, 0.20), transparent 60%),
+    radial-gradient(ellipse 75% 60% at 18% 85%, rgba(74, 222, 128, 0.22), transparent 65%),
+    radial-gradient(circle at 50% 55%, rgba(132, 204, 22, 0.12), transparent 60%);
+}
+
+.momentum-theme-terracotta_sun {
+  background:
+    radial-gradient(circle at 84% 16%, rgba(234, 88, 12, 0.24) 0%, rgba(251, 146, 60, 0.14) 32%, transparent 62%),
+    radial-gradient(ellipse 80% 55% at 12% 92%, rgba(217, 119, 6, 0.18), transparent 65%),
+    linear-gradient(155deg, rgba(255, 247, 237, 0.85) 0%, rgba(254, 243, 199, 0.40) 100%);
+}
+.dark .momentum-theme-terracotta_sun {
+  background:
+    radial-gradient(circle at 84% 16%, rgba(234, 88, 12, 0.30) 0%, rgba(194, 65, 12, 0.16) 35%, transparent 62%),
+    radial-gradient(ellipse 80% 55% at 12% 92%, rgba(180, 83, 9, 0.24), transparent 65%);
+}
+
+.momentum-theme-nordic_blueprint {
+  background-image:
+    radial-gradient(ellipse 75% 55% at 80% 10%, rgba(59, 130, 246, 0.18), transparent 65%),
+    linear-gradient(to right, rgba(37, 99, 235, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.09) 1px, transparent 1px),
+    linear-gradient(to right, rgba(37, 99, 235, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+.dark .momentum-theme-nordic_blueprint {
+  background-image:
+    radial-gradient(ellipse 75% 55% at 80% 10%, rgba(59, 130, 246, 0.24), transparent 65%),
+    linear-gradient(to right, rgba(96, 165, 250, 0.10) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(96, 165, 250, 0.10) 1px, transparent 1px),
+    linear-gradient(to right, rgba(96, 165, 250, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(96, 165, 250, 0.04) 1px, transparent 1px);
+  background-size: 100% 100%, 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+}
+
+.momentum-theme-botanical_linen {
+  background-image:
+    radial-gradient(ellipse 70% 55% at 15% 18%, rgba(16, 185, 129, 0.18), transparent 62%),
+    radial-gradient(ellipse 65% 55% at 88% 82%, rgba(132, 204, 22, 0.16), transparent 62%),
+    repeating-linear-gradient(0deg, rgba(15, 23, 42, 0.025) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(90deg, rgba(15, 23, 42, 0.025) 0 1px, transparent 1px 6px);
+}
+.dark .momentum-theme-botanical_linen {
+  background-image:
+    radial-gradient(ellipse 70% 55% at 15% 18%, rgba(16, 185, 129, 0.20), transparent 62%),
+    radial-gradient(ellipse 65% 55% at 88% 82%, rgba(132, 204, 22, 0.16), transparent 62%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 6px);
+}
+
+.momentum-theme-lavender_paper {
+  background-image:
+    radial-gradient(ellipse 70% 55% at 78% 15%, rgba(139, 92, 246, 0.20), transparent 62%),
+    radial-gradient(ellipse 65% 55% at 18% 85%, rgba(236, 72, 153, 0.14), transparent 62%),
+    radial-gradient(rgba(99, 102, 241, 0.18) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 20px 20px;
+}
+.dark .momentum-theme-lavender_paper {
+  background-image:
+    radial-gradient(ellipse 70% 55% at 78% 15%, rgba(139, 92, 246, 0.26), transparent 62%),
+    radial-gradient(ellipse 65% 55% at 18% 85%, rgba(236, 72, 153, 0.18), transparent 62%),
+    radial-gradient(rgba(165, 180, 252, 0.15) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 20px 20px;
+}
+
+.momentum-theme-soft_lagoon {
+  background:
+    radial-gradient(ellipse 72% 58% at 16% 12%, rgba(20, 184, 166, 0.24), transparent 65%),
+    radial-gradient(ellipse 68% 55% at 86% 22%, rgba(56, 189, 248, 0.22), transparent 65%),
+    radial-gradient(ellipse 85% 50% at 50% 98%, rgba(251, 191, 36, 0.20), transparent 65%);
+}
+.dark .momentum-theme-soft_lagoon {
+  background:
+    radial-gradient(ellipse 72% 58% at 16% 12%, rgba(20, 184, 166, 0.26), transparent 65%),
+    radial-gradient(ellipse 68% 55% at 86% 22%, rgba(14, 165, 233, 0.22), transparent 65%),
+    radial-gradient(ellipse 85% 50% at 50% 98%, rgba(217, 119, 6, 0.20), transparent 65%);
+}
+
+.momentum-theme-horizon_tide {
+  background:
+    linear-gradient(180deg, rgba(186, 230, 253, 0.40) 0%, rgba(153, 246, 228, 0.28) 48%, rgba(254, 243, 199, 0.40) 100%),
+    radial-gradient(ellipse 75% 45% at 75% 25%, rgba(20, 184, 166, 0.16), transparent 70%);
+}
+.dark .momentum-theme-horizon_tide {
+  background:
+    linear-gradient(180deg, rgba(14, 116, 144, 0.26) 0%, rgba(13, 148, 136, 0.18) 50%, rgba(180, 83, 9, 0.20) 100%),
+    radial-gradient(ellipse 75% 45% at 75% 25%, rgba(56, 189, 248, 0.14), transparent 70%);
+}
+
+.momentum-theme-coral_cove {
+  background:
+    radial-gradient(ellipse 75% 65% at 15% 40%, rgba(45, 212, 191, 0.24), transparent 66%),
+    radial-gradient(ellipse 65% 55% at 82% 18%, rgba(56, 189, 248, 0.20), transparent 62%),
+    radial-gradient(ellipse 70% 55% at 80% 92%, rgba(251, 146, 60, 0.18), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 35% 95%, rgba(251, 191, 36, 0.16), transparent 65%);
+}
+.dark .momentum-theme-coral_cove {
+  background:
+    radial-gradient(ellipse 75% 65% at 15% 40%, rgba(20, 184, 166, 0.25), transparent 66%),
+    radial-gradient(ellipse 65% 55% at 82% 18%, rgba(14, 165, 233, 0.20), transparent 62%),
+    radial-gradient(ellipse 70% 55% at 80% 92%, rgba(234, 88, 12, 0.18), transparent 65%),
+    radial-gradient(ellipse 60% 45% at 35% 95%, rgba(217, 119, 6, 0.16), transparent 65%);
+}
+
+.momentum-theme-gallery_mesh {
+  background:
+    radial-gradient(ellipse 65% 58% at 88% 14%, rgba(245, 158, 11, 0.24), transparent 62%),
+    radial-gradient(ellipse 68% 60% at 12% 86%, rgba(37, 99, 235, 0.20), transparent 64%),
+    radial-gradient(ellipse 58% 50% at 46% 24%, rgba(16, 185, 129, 0.16), transparent 62%);
+}
+.dark .momentum-theme-gallery_mesh {
+  background:
+    radial-gradient(ellipse 65% 58% at 88% 14%, rgba(245, 158, 11, 0.24), transparent 62%),
+    radial-gradient(ellipse 68% 60% at 12% 86%, rgba(59, 130, 246, 0.26), transparent 64%),
+    radial-gradient(ellipse 58% 50% at 46% 24%, rgba(16, 185, 129, 0.20), transparent 62%);
+}
+
+.momentum-theme-kinetic_triad {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(37, 99, 235, 0.22), transparent 48%),
+    radial-gradient(circle at 82% 28%, rgba(245, 158, 11, 0.24), transparent 48%),
+    radial-gradient(circle at 52% 88%, rgba(16, 185, 129, 0.22), transparent 52%);
+}
+.dark .momentum-theme-kinetic_triad {
+  background:
+    radial-gradient(circle at 18% 22%, rgba(59, 130, 246, 0.28), transparent 48%),
+    radial-gradient(circle at 82% 28%, rgba(245, 158, 11, 0.24), transparent 48%),
+    radial-gradient(circle at 52% 88%, rgba(16, 185, 129, 0.24), transparent 52%);
+}
+
+.momentum-theme-sunlit_wash {
+  background:
+    radial-gradient(ellipse 80% 68% at 90% 8%, rgba(251, 191, 36, 0.30), transparent 64%),
+    radial-gradient(ellipse 72% 62% at 55% 42%, rgba(251, 146, 60, 0.18), transparent 65%),
+    radial-gradient(ellipse 75% 60% at 12% 88%, rgba(244, 63, 94, 0.18), transparent 65%);
+}
+.dark .momentum-theme-sunlit_wash {
+  background:
+    radial-gradient(ellipse 80% 68% at 90% 8%, rgba(245, 158, 11, 0.28), transparent 64%),
+    radial-gradient(ellipse 72% 62% at 55% 42%, rgba(234, 88, 12, 0.18), transparent 65%),
+    radial-gradient(ellipse 75% 60% at 12% 88%, rgba(225, 29, 72, 0.22), transparent 65%);
+}
+
+.momentum-theme-apricot_horizon {
+  background:
+    linear-gradient(180deg, rgba(254, 243, 199, 0.42) 0%, rgba(255, 237, 213, 0.30) 48%, rgba(255, 228, 230, 0.42) 100%),
+    radial-gradient(ellipse 90% 50% at 50% 100%, rgba(251, 113, 133, 0.22), transparent 68%),
+    radial-gradient(ellipse 70% 45% at 80% 12%, rgba(251, 191, 36, 0.22), transparent 65%);
+}
+.dark .momentum-theme-apricot_horizon {
+  background:
+    linear-gradient(180deg, rgba(180, 83, 9, 0.18) 0%, rgba(194, 65, 12, 0.14) 50%, rgba(159, 18, 57, 0.22) 100%),
+    radial-gradient(ellipse 90% 50% at 50% 100%, rgba(244, 63, 94, 0.24), transparent 68%),
+    radial-gradient(ellipse 70% 45% at 80% 12%, rgba(245, 158, 11, 0.24), transparent 65%);
+}
+
+.momentum-theme-velvet_sunset {
+  background:
+    radial-gradient(circle at 82% 16%, rgba(251, 191, 36, 0.26), transparent 52%),
+    radial-gradient(circle at 20% 24%, rgba(251, 113, 133, 0.20), transparent 52%),
+    radial-gradient(circle at 78% 86%, rgba(244, 63, 94, 0.20), transparent 54%),
+    radial-gradient(circle at 22% 84%, rgba(251, 146, 60, 0.22), transparent 54%);
+}
+.dark .momentum-theme-velvet_sunset {
+  background:
+    radial-gradient(circle at 82% 16%, rgba(245, 158, 11, 0.28), transparent 52%),
+    radial-gradient(circle at 20% 24%, rgba(244, 63, 94, 0.22), transparent 52%),
+    radial-gradient(circle at 78% 86%, rgba(225, 29, 72, 0.22), transparent 54%),
+    radial-gradient(circle at 22% 84%, rgba(234, 88, 12, 0.24), transparent 54%);
+}

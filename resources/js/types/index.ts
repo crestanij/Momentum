@@ -27,7 +27,30 @@ export interface SharedData {
 }
 
 export type Appearance = 'light' | 'dark' | 'system';
-export type BackgroundTheme = 'none' | 'emerald_aura' | 'midnight_aurora';
+export type BackgroundTheme =
+    | 'none'
+    | 'emerald_aura'
+    | 'midnight_aurora'
+    | 'solar_flare'
+    | 'deep_ocean'
+    | 'kinetic_grid'
+    | 'carbon_weave'
+    | 'sakura_dusk'
+    | 'volcanic_forge'
+    | 'arctic_mist'
+    | 'sunlit_meadow'
+    | 'terracotta_sun'
+    | 'nordic_blueprint'
+    | 'botanical_linen'
+    | 'lavender_paper'
+    | 'soft_lagoon'
+    | 'horizon_tide'
+    | 'coral_cove'
+    | 'gallery_mesh'
+    | 'kinetic_triad'
+    | 'sunlit_wash'
+    | 'apricot_horizon'
+    | 'velvet_sunset';
 
 export interface User {
     id: number;

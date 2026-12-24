@@ -12,6 +12,35 @@ use Inertia\Response;
 class AppearanceController extends Controller
 {
     /**
+     * @var list<string>
+     */
+    public const VALID_THEMES = [
+        'none',
+        'emerald_aura',
+        'midnight_aurora',
+        'solar_flare',
+        'deep_ocean',
+        'kinetic_grid',
+        'carbon_weave',
+        'sakura_dusk',
+        'volcanic_forge',
+        'arctic_mist',
+        'sunlit_meadow',
+        'terracotta_sun',
+        'nordic_blueprint',
+        'botanical_linen',
+        'lavender_paper',
+        'soft_lagoon',
+        'horizon_tide',
+        'coral_cove',
+        'gallery_mesh',
+        'kinetic_triad',
+        'sunlit_wash',
+        'apricot_horizon',
+        'velvet_sunset',
+    ];
+
+    /**
      * Show the user's appearance settings page.
      */
     public function edit(): Response
@@ -26,7 +55,7 @@ class AppearanceController extends Controller
     {
         $validated = $request->validate([
             'appearance' => ['sometimes', 'string', Rule::in(['light', 'dark', 'system'])],
-            'theme' => ['sometimes', 'string', Rule::in(['none', 'emerald_aura', 'midnight_aurora'])],
+            'theme' => ['sometimes', 'string', Rule::in(self::VALID_THEMES)],
         ]);
 
         $user = $request->user();

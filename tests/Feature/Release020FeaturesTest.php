@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\Settings\AppearanceController;
 use App\Models\Exercise;
 use App\Models\LoginAttempt;
 use App\Models\User;
@@ -22,7 +23,7 @@ class Release020FeaturesTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
         $member = User::factory()->create(['is_admin' => false]);
 
-        $this->assertSame('0.2.0', config('app.version'));
+        $this->assertSame('0.3.0', config('app.version'));
 
         $this->actingAs($member)->get('/admin/about')->assertForbidden();
 
@@ -31,7 +32,7 @@ class Release020FeaturesTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('admin/About')
-                ->where('about.version', '0.2.0')
+                ->where('about.version', '0.3.0')
                 ->where('about.invite_only', true)
             );
     }
@@ -298,12 +299,16 @@ class Release020FeaturesTest extends TestCase
         $user = User::factory()->create();
         $this->assertSame('emerald_aura', $user->theme);
 
-        $this->actingAs($user)
-            ->patch('/settings/appearance', ['theme' => 'midnight_aurora'])
-            ->assertSessionHasNoErrors()
-            ->assertRedirect();
+        $this->assertCount(23, AppearanceController::VALID_THEMES);
 
-        $this->assertSame('midnight_aurora', $user->refresh()->theme);
+        foreach (['midnight_aurora', 'solar_flare', 'terracotta_sun', 'soft_lagoon', 'gallery_mesh', 'velvet_sunset'] as $theme) {
+            $this->actingAs($user)
+                ->patch('/settings/appearance', ['theme' => $theme])
+                ->assertSessionHasNoErrors()
+                ->assertRedirect();
+
+            $this->assertSame($theme, $user->refresh()->theme);
+        }
 
         $this->actingAs($user)
             ->patch('/settings/appearance', ['theme' => 'invalid_theme'])

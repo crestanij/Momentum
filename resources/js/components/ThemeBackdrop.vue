@@ -5,24 +5,24 @@ const { backgroundTheme } = useAppearance();
 </script>
 
 <template>
-    <div v-if="backgroundTheme === 'emerald_aura'" aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
-        <div
-            class="absolute inset-0 bg-[radial-gradient(circle_at_50%_38%,rgba(16,185,129,0.11),transparent_58%)] dark:bg-[radial-gradient(circle_at_50%_38%,rgba(16,185,129,0.16),transparent_58%)]"
-        />
-        <div
-            class="absolute inset-x-0 top-0 h-80 bg-[radial-gradient(ellipse_70%_75%_at_82%_-10%,rgba(16,185,129,0.10),transparent_70%)] dark:bg-[radial-gradient(ellipse_70%_75%_at_82%_-10%,rgba(16,185,129,0.14),transparent_70%)]"
-        />
-    </div>
+    <div
+        v-if="backgroundTheme !== 'none'"
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+        <div class="absolute inset-0 transition-opacity duration-300" :class="`momentum-theme-${backgroundTheme}`" />
 
-    <div v-else-if="backgroundTheme === 'midnight_aurora'" aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
-        <div
-            class="absolute -top-28 -left-24 h-96 w-96 rounded-full bg-emerald-500/14 blur-3xl dark:bg-emerald-500/20"
-        />
-        <div
-            class="absolute top-1/4 -right-24 h-[28rem] w-[28rem] rounded-full bg-indigo-500/14 blur-3xl dark:bg-indigo-500/20"
-        />
-        <div
-            class="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl dark:bg-cyan-400/15"
-        />
+        <!-- Subtle dune & sun silhouette accent for Terracotta Sun -->
+        <svg
+            v-if="backgroundTheme === 'terracotta_sun'"
+            class="absolute inset-0 h-full w-full opacity-35"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 600 320"
+            preserveAspectRatio="xMidYMid slice"
+        >
+            <path d="M-20,275 Q180,205 340,255 T620,215 L620,340 L-20,340 Z" fill="rgba(234,88,12,0.14)" />
+            <path d="M-20,300 Q220,245 410,285 T620,255 L620,340 L-20,340 Z" fill="rgba(217,119,6,0.14)" />
+            <circle cx="510" cy="68" r="46" fill="none" stroke="rgba(234,88,12,0.28)" stroke-width="1.5" />
+        </svg>
     </div>
 </template>
