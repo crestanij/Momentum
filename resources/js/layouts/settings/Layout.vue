@@ -24,6 +24,15 @@ const sidebarNavItems: NavItem[] = [
     },
 ];
 
+const props = withDefaults(
+    defineProps<{
+        wide?: boolean;
+    }>(),
+    {
+        wide: false,
+    },
+);
+
 const page = usePage();
 const currentPath = computed(() => page.url.split('?')[0]);
 </script>
@@ -51,8 +60,8 @@ const currentPath = computed(() => page.url.split('?')[0]);
 
             <Separator class="my-6 md:hidden" />
 
-            <div class="flex-1 md:max-w-2xl">
-                <section class="max-w-xl space-y-12">
+            <div class="flex-1" :class="props.wide ? 'max-w-4xl' : 'md:max-w-2xl'">
+                <section class="space-y-12" :class="props.wide ? 'max-w-4xl' : 'max-w-xl'">
                     <slot />
                 </section>
             </div>

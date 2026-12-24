@@ -70,6 +70,18 @@ class CloudflareAccessTest extends TestCase
         openssl_sign("{$header}.{$payload}", $signature, $privateKey, OPENSSL_ALGO_SHA256);
         $jwt = "{$header}.{$payload}.".$this->base64UrlEncode($signature);
 
+        // Token missing exp claim must be rejected
+        $payloadWithoutExp = $this->base64UrlEncode(json_encode([
+            'iss' => $teamDomain,
+            'aud' => [$aud],
+            'email' => 'athlete@example.com',
+            'nbf' => time() - 10,
+        ], JSON_THROW_ON_ERROR));
+        $sigNoExp = '';
+        openssl_sign("{$header}.{$payloadWithoutExp}", $sigNoExp, $privateKey, OPENSSL_ALGO_SHA256);
+        $jwtWithoutExp = "{$header}.{$payloadWithoutExp}.".$this->base64UrlEncode($sigNoExp);
+        $this->withHeader('Cf-Access-Jwt-Assertion', $jwtWithoutExp)->get('/today')->assertStatus(401);
+
         $response = $this->withHeader('Cf-Access-Jwt-Assertion', $jwt)->get('/today');
         $response->assertStatus(200);
 

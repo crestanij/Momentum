@@ -9,6 +9,7 @@ use ZipArchive;
 
 class XlsxReader
 {
+    private const MAX_COLUMNS = 256;
     /**
      * Read all sheets from an .xlsx or .csv file.
      *
@@ -195,6 +196,9 @@ class XlsxReader
             foreach ($rowEl->c as $cell) {
                 $ref = (string) ($cell['r'] ?? '');
                 $colIndex = $ref !== '' ? $this->columnLettersToIndex($ref) : ($maxCol + 1);
+                if ($colIndex >= self::MAX_COLUMNS) {
+                    continue;
+                }
                 $maxCol = max($maxCol, $colIndex);
 
                 $type = (string) ($cell['t'] ?? '');

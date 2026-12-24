@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Admin\LoginLogController::clear
- * @see app/Http/Controllers/Admin/LoginLogController.php:94
+ * @see app/Http/Controllers/Admin/LoginLogController.php:95
  * @route '/admin/login-logs'
  */
 export const clear = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -94,7 +94,7 @@ clear.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\LoginLogController::clear
- * @see app/Http/Controllers/Admin/LoginLogController.php:94
+ * @see app/Http/Controllers/Admin/LoginLogController.php:95
  * @route '/admin/login-logs'
  */
 clear.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ clear.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\LoginLogController::clear
- * @see app/Http/Controllers/Admin/LoginLogController.php:94
+ * @see app/Http/Controllers/Admin/LoginLogController.php:95
  * @route '/admin/login-logs'
  */
 clear.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -113,7 +113,7 @@ clear.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\LoginLogController::clear
- * @see app/Http/Controllers/Admin/LoginLogController.php:94
+ * @see app/Http/Controllers/Admin/LoginLogController.php:95
  * @route '/admin/login-logs'
  */
     const clearForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -128,7 +128,7 @@ clear.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\LoginLogController::clear
- * @see app/Http/Controllers/Admin/LoginLogController.php:94
+ * @see app/Http/Controllers/Admin/LoginLogController.php:95
  * @route '/admin/login-logs'
  */
         clearForm.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

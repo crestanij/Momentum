@@ -45,9 +45,9 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         $loginAttempts = app(LoginAttemptService::class);
-        $email = (string) $this->input('email', '');
+        $email = mb_strtolower(trim((string) $this->input('email', '')));
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        if (! Auth::attempt(['email' => $email, 'password' => (string) $this->input('password', '')], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
             $loginAttempts->record(
@@ -108,6 +108,8 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
+        $clientIp = app(LoginAttemptService::class)->resolveClientIp($this) ?? (string) $this->ip();
+
+        return Str::transliterate(Str::lower(trim((string) $this->input('email', ''))).'|'.$clientIp);
     }
 }

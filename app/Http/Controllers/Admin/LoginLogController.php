@@ -31,10 +31,11 @@ class LoginLogController extends Controller
         }
 
         if ($search !== '') {
-            $like = '%'.mb_strtolower($search).'%';
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], mb_strtolower($search));
+            $like = '%'.$escaped.'%';
             $query->where(function ($q) use ($like) {
-                $q->whereRaw('LOWER(email) LIKE ?', [$like])
-                    ->orWhereRaw('LOWER(COALESCE(ip_address, \'\')) LIKE ?', [$like]);
+                $q->whereRaw("LOWER(email) LIKE ? ESCAPE '\\'", [$like])
+                    ->orWhereRaw("LOWER(COALESCE(ip_address, '')) LIKE ? ESCAPE '\\'", [$like]);
             });
         }
 

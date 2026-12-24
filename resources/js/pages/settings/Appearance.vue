@@ -6,6 +6,7 @@ import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import { BACKGROUND_THEMES, useAppearance } from '@/composables/useAppearance';
 import type { BreadcrumbItem } from '@/types';
+import { appearance } from '@routes/index';
 
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
@@ -13,7 +14,7 @@ import SettingsLayout from '@/layouts/settings/Layout.vue';
 const breadcrumbItems: BreadcrumbItem[] = [
     {
         title: 'Appearance settings',
-        href: '/settings/appearance',
+        href: appearance.url(),
     },
 ];
 
@@ -24,7 +25,7 @@ const { backgroundTheme, updateBackgroundTheme } = useAppearance();
     <AppLayout :breadcrumbs="breadcrumbItems">
         <Head title="Appearance settings" />
 
-        <SettingsLayout>
+        <SettingsLayout wide>
             <div class="space-y-8">
                 <div class="space-y-4">
                     <HeadingSmall title="Color mode" description="Choose Light, Dark, or follow your device's system setting" />

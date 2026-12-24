@@ -23,7 +23,9 @@ class Release020FeaturesTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
         $member = User::factory()->create(['is_admin' => false]);
 
-        $this->assertSame('0.3.0', config('app.version'));
+        $expectedVersion = trim((string) file_get_contents(base_path('VERSION')));
+        $this->assertMatchesRegularExpression('/^\d+\.\d+\.\d+$/', $expectedVersion);
+        $this->assertSame($expectedVersion, config('app.version'));
 
         $this->actingAs($member)->get('/admin/about')->assertForbidden();
 
@@ -32,7 +34,7 @@ class Release020FeaturesTest extends TestCase
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('admin/About')
-                ->where('about.version', '0.3.0')
+                ->where('about.version', $expectedVersion)
                 ->where('about.invite_only', true)
             );
     }

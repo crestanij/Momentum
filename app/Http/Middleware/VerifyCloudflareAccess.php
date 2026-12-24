@@ -154,7 +154,7 @@ class VerifyCloudflareAccess
         }
 
         $now = time();
-        if (isset($claims['exp']) && (int) $claims['exp'] <= $now) {
+        if (! isset($claims['exp']) || (int) $claims['exp'] <= $now) {
             return null;
         }
         if (isset($claims['nbf']) && (int) $claims['nbf'] > ($now + 30)) {
