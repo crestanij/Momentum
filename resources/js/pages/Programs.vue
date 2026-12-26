@@ -20,14 +20,16 @@ import ExerciseController from '@actions/App/Http/Controllers/ExerciseController
 import ProgramController from '@actions/App/Http/Controllers/ProgramController';
 import { index as programsIndex } from '@routes/programs/index';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { CalendarClock, Check, Pencil, Plus, Trash2 } from '@lucide/vue';
+import { CalendarClock, Check, Coffee, Pencil, Plus, Repeat, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 
 interface ProgramItemDto {
     id: number;
     exercise_id: number;
     exercise: ExerciseSummary | null;
+    schedule_mode: 'fixed' | 'flexible';
     days_of_week: number[];
+    weekly_target_sessions: number | null;
     sort_order: number;
     target_sets: number;
     target_reps: number | null;
@@ -43,10 +45,33 @@ interface ProgramDto {
     items: ProgramItemDto[];
 }
 
+interface DeloadInfo {
+    is_deload_week: boolean;
+    week_start_date: string;
+    week_end_date: string;
+    notes: string | null;
+}
+
 const props = defineProps<{
     programs: ProgramDto[];
     exercises: ExerciseSummary[];
+    deload: DeloadInfo;
 }>();
+
+const togglingDeload = ref(false);
+function toggleDeloadWeek() {
+    togglingDeload.value = true;
+    router.post(
+        ProgramController.toggleDeload.url(),
+        { week_start_date: props.deload.week_start_date },
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                togglingDeload.value = false;
+            },
+        },
+    );
+}
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Programmes', href: programsIndex.url() }];
 
@@ -117,7 +142,9 @@ const editingItem = ref<ProgramItemDto | null>(null);
 
 const itemForm = useForm({
     exercise_id: 0,
+    schedule_mode: 'fixed' as 'fixed' | 'flexible',
     days_of_week: [1] as number[],
+    weekly_target_sessions: 3,
     target_sets: 3,
     target_reps: 10,
     target_duration_seconds: 45,
@@ -140,7 +167,9 @@ function openAddItem(prog: ProgramDto) {
     targetProgramId.value = prog.id;
     const first = props.exercises[0];
     itemForm.exercise_id = first?.id ?? 0;
+    itemForm.schedule_mode = 'fixed';
     itemForm.days_of_week = [1, 4];
+    itemForm.weekly_target_sessions = 3;
     itemForm.target_sets = 3;
     itemForm.target_reps = 10;
     itemForm.target_duration_seconds = first?.target_duration_seconds ?? 45;
@@ -152,7 +181,9 @@ function openEditItem(prog: ProgramDto, item: ProgramItemDto) {
     editingItem.value = item;
     targetProgramId.value = prog.id;
     itemForm.exercise_id = item.exercise_id;
-    itemForm.days_of_week = [...item.days_of_week];
+    itemForm.schedule_mode = item.schedule_mode ?? 'fixed';
+    itemForm.days_of_week = item.days_of_week.length > 0 ? [...item.days_of_week] : [1, 4];
+    itemForm.weekly_target_sessions = item.weekly_target_sessions ?? 3;
     itemForm.target_sets = item.target_sets;
     itemForm.target_reps = item.target_reps ?? 10;
     itemForm.target_duration_seconds = item.target_duration_seconds ?? item.exercise?.target_duration_seconds ?? 45;
@@ -218,6 +249,51 @@ function dayLabels(days: number[]): string {
                     New Programme
                 </Button>
             </div>
+
+            <!-- Deload / Rest Week Banner -->
+            <Card
+                :class="
+                    deload.is_deload_week
+                        ? 'border-sky-500/50 bg-sky-500/8'
+                        : 'border-border/80'
+                "
+            >
+                <CardContent class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex items-start gap-3">
+                        <div
+                            class="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-lg"
+                            :class="deload.is_deload_week ? 'bg-sky-500/20 text-sky-600 dark:text-sky-300' : 'bg-muted text-muted-foreground'"
+                        >
+                            <Coffee class="size-4" />
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 class="text-sm font-semibold">
+                                    {{ deload.is_deload_week ? 'Deload / Recovery Week Active' : 'Deload / Rest Week' }}
+                                </h2>
+                                <Badge v-if="deload.is_deload_week" class="bg-sky-600 text-white">Protected</Badge>
+                            </div>
+                            <p class="mt-0.5 text-xs text-muted-foreground">
+                                <template v-if="deload.is_deload_week">
+                                    Week of {{ deload.week_start_date }} to {{ deload.week_end_date }}. Your weekly streak and programme adherence are protected while you recover.
+                                </template>
+                                <template v-else>
+                                    Taking a planned recovery week? Mark this week ({{ deload.week_start_date }} – {{ deload.week_end_date }}) as a deload so your streaks and adherence aren't penalized.
+                                </template>
+                            </p>
+                        </div>
+                    </div>
+                    <Button
+                        :variant="deload.is_deload_week ? 'outline' : 'secondary'"
+                        size="sm"
+                        class="min-h-10 shrink-0"
+                        :disabled="togglingDeload"
+                        @click="toggleDeloadWeek"
+                    >
+                        {{ deload.is_deload_week ? 'End Deload Week' : 'Start Deload Week' }}
+                    </Button>
+                </CardContent>
+            </Card>
 
             <div v-if="programs.length === 0" class="rounded-xl border border-dashed border-border p-10 text-center">
                 <CalendarClock class="mx-auto size-10 text-muted-foreground/60" />
@@ -306,7 +382,12 @@ function dayLabels(days: number[]): string {
                                         <Badge v-if="item.exercise?.laterality === 'unilateral'" variant="outline">L &amp; R</Badge>
                                     </div>
                                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                                        <span>Days: <strong class="text-foreground">{{ dayLabels(item.days_of_week) }}</strong></span>
+                                        <span v-if="item.schedule_mode === 'flexible'" class="inline-flex items-center gap-1">
+                                            <Repeat class="size-3 text-emerald-500" />
+                                            Flexible:
+                                            <strong class="text-foreground">{{ item.weekly_target_sessions ?? 3 }}× / week</strong>
+                                        </span>
+                                        <span v-else>Days: <strong class="text-foreground">{{ dayLabels(item.days_of_week) }}</strong></span>
                                         <span>
                                             Target:
                                             <strong class="text-foreground">
@@ -391,7 +472,37 @@ function dayLabels(days: number[]): string {
                         <InputError :message="itemForm.errors.exercise_id" />
                     </div>
 
-                    <div class="grid gap-1.5">
+                    <div class="grid gap-2">
+                        <Label>Schedule Type</Label>
+                        <div class="grid grid-cols-2 rounded-lg border border-border bg-muted p-1">
+                            <button
+                                type="button"
+                                class="min-h-10 rounded-md px-3 text-xs font-semibold transition-colors"
+                                :class="
+                                    itemForm.schedule_mode === 'fixed'
+                                        ? 'bg-background text-foreground shadow-xs'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                "
+                                @click="itemForm.schedule_mode = 'fixed'"
+                            >
+                                Fixed Days (Mon–Sun)
+                            </button>
+                            <button
+                                type="button"
+                                class="min-h-10 rounded-md px-3 text-xs font-semibold transition-colors"
+                                :class="
+                                    itemForm.schedule_mode === 'flexible'
+                                        ? 'bg-background text-foreground shadow-xs'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                "
+                                @click="itemForm.schedule_mode = 'flexible'"
+                            >
+                                Flexible (N× / week)
+                            </button>
+                        </div>
+                    </div>
+
+                    <div v-if="itemForm.schedule_mode === 'fixed'" class="grid gap-1.5">
                         <Label>Scheduled Days</Label>
                         <div class="grid grid-cols-7 gap-1.5">
                             <button
@@ -410,6 +521,30 @@ function dayLabels(days: number[]): string {
                             </button>
                         </div>
                         <InputError :message="itemForm.errors.days_of_week" />
+                    </div>
+
+                    <div v-else class="grid gap-1.5">
+                        <Label>Sessions Per Week (Mon–Sun)</Label>
+                        <div class="grid grid-cols-7 gap-1.5">
+                            <button
+                                v-for="n in 7"
+                                :key="n"
+                                type="button"
+                                class="min-h-11 rounded-md border text-xs font-semibold transition-colors"
+                                :class="
+                                    itemForm.weekly_target_sessions === n
+                                        ? 'border-emerald-600 bg-emerald-600 text-white'
+                                        : 'border-border bg-background text-foreground hover:bg-muted'
+                                "
+                                @click="itemForm.weekly_target_sessions = n"
+                            >
+                                {{ n }}×
+                            </button>
+                        </div>
+                        <p class="text-xs text-muted-foreground">
+                            Appears on Today until you hit {{ itemForm.weekly_target_sessions }} session{{ itemForm.weekly_target_sessions === 1 ? '' : 's' }} this week.
+                        </p>
+                        <InputError :message="itemForm.errors.weekly_target_sessions" />
                     </div>
 
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">

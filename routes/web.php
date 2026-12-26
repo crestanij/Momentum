@@ -30,8 +30,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/programs', [ProgramController::class, 'store'])->name('programs.store');
     Route::patch('/programs/{program}', [ProgramController::class, 'update'])->name('programs.update');
     Route::delete('/programs/{program}', [ProgramController::class, 'destroy'])->name('programs.destroy');
+    Route::post('/programs/deload/toggle', [ProgramController::class, 'toggleDeload'])->name('programs.deload.toggle');
     Route::post('/programs/{program}/items', [ProgramController::class, 'storeItem'])->name('program-items.store');
     Route::patch('/program-items/{programItem}', [ProgramController::class, 'updateItem'])->name('program-items.update');
+    Route::post('/program-items/{programItem}/apply-progression', [ProgramController::class, 'applyProgression'])->name('program-items.apply-progression');
     Route::delete('/program-items/{programItem}', [ProgramController::class, 'destroyItem'])->name('program-items.destroy');
 
     Route::post('/logs', [WorkoutLogController::class, 'store'])->name('logs.store');

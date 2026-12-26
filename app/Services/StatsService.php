@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DeloadWeek;
 use App\Models\Exercise;
 use App\Models\ProgramItem;
 use App\Models\User;
@@ -13,6 +14,196 @@ class StatsService
 {
     public function __construct(private readonly PersonalBestService $pbService)
     {
+    }
+
+    /**
+     * Build cross-exercise Global Overview stats, streaks, 12-week trend, annual heatmap, and PB feed.
+     *
+     * @return array<string, mixed>
+     */
+    public function getGlobalOverview(User $user): array
+    {
+        $today = CarbonImmutable::today();
+        $thirtyDaysAgo = $today->subDays(30);
+        $yearStart = $today->subDays(364);
+
+        $allLogs = WorkoutLog::query()
+            ->where('user_id', $user->id)
+            ->with('exercise:id,name,type,laterality')
+            ->orderBy('logged_for_date')
+            ->orderBy('logged_at')
+            ->orderBy('id')
+            ->get();
+
+        $deloadWeekStarts = DeloadWeek::query()
+            ->where('user_id', $user->id)
+            ->pluck('week_start_date')
+            ->map(fn ($d) => CarbonImmutable::parse($d)->format('Y-m-d'))
+            ->flip();
+
+        $logs30d = $allLogs->filter(fn (WorkoutLog $l) => $l->logged_for_date->gte($thirtyDaysAgo));
+
+        $activeDays30d = $logs30d->toBase()
+            ->map(fn (WorkoutLog $l) => $l->logged_for_date->format('Y-m-d'))
+            ->unique()
+            ->count();
+
+        $activeDaysAllTime = $allLogs->toBase()
+            ->map(fn (WorkoutLog $l) => $l->logged_for_date->format('Y-m-d'))
+            ->unique()
+            ->count();
+
+        // Weekly Streak (consecutive ISO weeks with >= 1 logged session; deload weeks preserve streak)
+        $loggedWeeks = $allLogs->toBase()
+            ->map(fn (WorkoutLog $l) => DeloadWeek::isoWeekStartFor(CarbonImmutable::parse($l->logged_for_date)))
+            ->unique()
+            ->flip();
+
+        $currentWeekStart = $today->startOfWeek(CarbonImmutable::MONDAY);
+        $weeklyStreak = 0;
+        $cursor = $currentWeekStart;
+
+        // If current week has no logs yet and isn't a deload, start counting from last week so streak doesn't prematurely reset mid-week
+        $currentKey = $cursor->format('Y-m-d');
+        if (! $loggedWeeks->has($currentKey) && ! $deloadWeekStarts->has($currentKey)) {
+            $cursor = $cursor->subWeek();
+        }
+
+        for ($i = 0; $i < 104; $i++) {
+            $key = $cursor->format('Y-m-d');
+            if ($loggedWeeks->has($key)) {
+                $weeklyStreak++;
+                $cursor = $cursor->subWeek();
+            } elseif ($deloadWeekStarts->has($key)) {
+                // Deload week protects the streak without breaking it
+                $cursor = $cursor->subWeek();
+            } else {
+                break;
+            }
+        }
+
+        // Last 12 weeks trend (sets & active days per week)
+        $weeklyTrend = [];
+        for ($w = 11; $w >= 0; $w--) {
+            $wStart = $currentWeekStart->subWeeks($w);
+            $wEnd = $wStart->addDays(6);
+            $wKey = $wStart->format('Y-m-d');
+
+            $wLogs = $allLogs->filter(
+                fn (WorkoutLog $l) => $l->logged_for_date->gte($wStart) && $l->logged_for_date->lte($wEnd)
+            );
+            $wDays = $wLogs->toBase()
+                ->map(fn (WorkoutLog $l) => $l->logged_for_date->format('Y-m-d'))
+                ->unique()
+                ->count();
+
+            $weeklyTrend[] = [
+                'week_start' => $wKey,
+                'label' => $wStart->format('M j'),
+                'sets' => $wLogs->count(),
+                'active_days' => $wDays,
+                'pbs' => $wLogs->where('is_pb', true)->count(),
+                'is_deload' => $deloadWeekStarts->has($wKey),
+            ];
+        }
+
+        // Global 12-month heatmap (total sets per day across all exercises)
+        $dailySets = [];
+        foreach ($allLogs as $log) {
+            if ($log->logged_for_date->lt($yearStart)) {
+                continue;
+            }
+            $dateStr = $log->logged_for_date->format('Y-m-d');
+            $dailySets[$dateStr] = ($dailySets[$dateStr] ?? 0) + 1;
+        }
+
+        $heatmapPoints = [];
+        $heatmapMax = 0;
+        foreach ($dailySets as $dateStr => $count) {
+            $heatmapPoints[] = [$dateStr, $count];
+            if ($count > $heatmapMax) {
+                $heatmapMax = $count;
+            }
+        }
+
+        // Recent PB Trophy Feed (last 15 chronological PBs across all exercises)
+        $recentPbs = $allLogs
+            ->filter(fn (WorkoutLog $l) => $l->is_pb && $l->exercise !== null)
+            ->sortByDesc(fn (WorkoutLog $l) => $l->logged_for_date->format('Y-m-d').' '.$l->logged_at->format('H:i:s').' '.str_pad((string) $l->id, 10, '0', STR_PAD_LEFT))
+            ->take(15)
+            ->values()
+            ->map(function (WorkoutLog $log): array {
+                $ex = $log->exercise;
+                if ($ex->isTimed()) {
+                    $metric = PersonalBestService::formatDuration((int) ($log->duration_seconds ?? 0));
+                    if ((float) $log->weight_kg > 0) {
+                        $metric .= ' @ '.PersonalBestService::weightKey((float) $log->weight_kg).'kg';
+                    }
+                } else {
+                    $reps = (int) ($log->reps ?? 0);
+                    $weight = (float) $log->weight_kg;
+                    if ($weight > 0) {
+                        $e1rm = PersonalBestService::epleyE1rm($weight, $reps);
+                        $metric = "{$reps} × ".PersonalBestService::weightKey($weight)."kg ({$e1rm}kg e1RM)";
+                    } else {
+                        $metric = "{$reps} reps · BW";
+                    }
+                }
+
+                return [
+                    'id' => $log->id,
+                    'exercise_id' => $ex->id,
+                    'exercise_name' => $ex->name,
+                    'exercise_type' => $ex->type,
+                    'side' => $log->side,
+                    'date' => $log->logged_for_date->format('Y-m-d'),
+                    'metric' => $metric,
+                ];
+            })
+            ->all();
+
+        // Top exercises in last 30 days
+        $topExercises = $logs30d
+            ->filter(fn (WorkoutLog $l) => $l->exercise !== null)
+            ->groupBy('exercise_id')
+            ->map(function (Collection $group): array {
+                $ex = $group->first()->exercise;
+                $sessions = $group->toBase()->map(fn (WorkoutLog $l) => $l->logged_for_date->format('Y-m-d'))->unique()->count();
+
+                return [
+                    'exercise_id' => $ex->id,
+                    'name' => $ex->name,
+                    'type' => $ex->type,
+                    'sets' => $group->count(),
+                    'sessions' => $sessions,
+                    'pbs' => $group->where('is_pb', true)->count(),
+                ];
+            })
+            ->sortByDesc('sets')
+            ->take(8)
+            ->values()
+            ->all();
+
+        return [
+            'kpis' => [
+                'weekly_streak' => $weeklyStreak,
+                'is_deload_week' => $deloadWeekStarts->has($currentKey),
+                'sets_30d' => $logs30d->count(),
+                'sets_all_time' => $allLogs->count(),
+                'active_days_30d' => $activeDays30d,
+                'active_days_all_time' => $activeDaysAllTime,
+                'pbs_30d' => $logs30d->where('is_pb', true)->count(),
+                'pbs_all_time' => $allLogs->where('is_pb', true)->count(),
+            ],
+            'weekly_trend' => $weeklyTrend,
+            'heatmap' => [
+                'range' => [$yearStart->format('Y-m-d'), $today->format('Y-m-d')],
+                'points' => $heatmapPoints,
+                'max' => $heatmapMax,
+            ],
+            'recent_pbs' => $recentPbs,
+            'top_exercises_30d' => $topExercises,
+        ];
     }
 
     /**
@@ -259,14 +450,19 @@ class StatsService
             $isoDay = $date->dayOfWeekIso;
 
             foreach ($activeItems as $item) {
-                if ($item->runsOnIsoDay($isoDay)) {
-                    if ($exercise->isTimed()) {
-                        $perSet = (float) ($item->target_duration_seconds ?? 0);
-                    } else {
-                        $reps = (float) ($item->target_reps ?? 0);
-                        $perSet = $metric === 'load' ? $reps * (float) $item->target_weight_kg : $reps;
-                    }
-                    $running += $item->target_sets * $perSet * $sideMultiplier;
+                if ($exercise->isTimed()) {
+                    $perSet = (float) ($item->target_duration_seconds ?? 0);
+                } else {
+                    $reps = (float) ($item->target_reps ?? 0);
+                    $perSet = $metric === 'load' ? $reps * (float) $item->target_weight_kg : $reps;
+                }
+                $sessionVolume = $item->target_sets * $perSet * $sideMultiplier;
+
+                if ($item->isFlexible()) {
+                    $weeklyFreq = max(1, min(7, (int) ($item->weekly_target_sessions ?? 3)));
+                    $running += $sessionVolume * ($weeklyFreq / 7);
+                } elseif ($item->runsOnIsoDay($isoDay)) {
+                    $running += $sessionVolume;
                 }
             }
             $data[] = round($running, 2);

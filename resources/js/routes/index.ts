@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../wayfinder'
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
 export const home = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ home.definition = {
 
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
 home.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ home.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
 home.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ home.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
 home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
     const homeForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
         homeForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
         homeForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     home.form = homeForm
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
 export const today = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ today.definition = {
 
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
 today.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ today.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
 today.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +112,7 @@ today.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
 today.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +122,7 @@ today.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
     const todayForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +132,7 @@ today.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
         todayForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +141,7 @@ today.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
         todayForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

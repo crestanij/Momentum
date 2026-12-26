@@ -22,13 +22,17 @@ import { show as timerShow } from '@routes/timer/index';
 import { Head, Link, router } from '@inertiajs/vue3';
 import {
     Calendar,
+    ChevronDown,
     ChevronLeft,
     ChevronRight,
+    Coffee,
     Dumbbell,
     Flame,
+    History,
     Minus,
     Play,
     Plus,
+    Repeat,
     Search,
     Sparkles,
     Timer as TimerIcon,
@@ -41,6 +45,10 @@ interface ScheduledItem {
     id: number;
     program_id: number;
     program_name: string;
+    schedule_mode: 'fixed' | 'flexible';
+    weekly_target_sessions: number | null;
+    weekly_sessions_completed: number;
+    missed_day_label: string | null;
     exercise: ExerciseSummary;
     target_sets: number;
     target_reps: number | null;
@@ -48,6 +56,12 @@ interface ScheduledItem {
     target_weight_kg: number;
     pbs: ExerciseSummary['pbs'];
     logged_sets: LoggedSet[];
+}
+
+interface DeloadInfo {
+    is_deload_week: boolean;
+    week_start_date: string;
+    notes: string | null;
 }
 
 interface ExtraLogGroup {
@@ -65,12 +79,31 @@ const props = defineProps<{
     dateLabel: string;
     dayName: string;
     mode: 'program' | 'free';
+    deload: DeloadInfo;
     scheduledItems: ScheduledItem[];
+    missedItemsThisWeek: ScheduledItem[];
     extraLogsToday: ExtraLogGroup[];
     exercises: FreeExercise[];
     recentExerciseIds: number[];
     hasActivePrograms: boolean;
 }>();
+
+const showCatchUp = ref(false);
+const togglingDeload = ref(false);
+
+function toggleDeloadWeek() {
+    togglingDeload.value = true;
+    router.post(
+        ProgramController.toggleDeload.url(),
+        { week_start_date: props.deload.week_start_date },
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                togglingDeload.value = false;
+            },
+        },
+    );
+}
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Today', href: today.url() }];
 
@@ -324,6 +357,31 @@ const totalCompletedToday = computed(() => {
                 </div>
             </div>
 
+            <!-- Deload Week Active Banner -->
+            <div
+                v-if="deload.is_deload_week"
+                class="flex flex-col gap-2 rounded-xl border border-sky-500/40 bg-sky-500/10 p-3.5 sm:flex-row sm:items-center sm:justify-between"
+            >
+                <div class="flex items-center gap-2.5">
+                    <Coffee class="size-4 shrink-0 text-sky-600 dark:text-sky-400" />
+                    <div class="text-xs sm:text-sm">
+                        <span class="font-semibold text-sky-800 dark:text-sky-200">Deload / Recovery Week</span>
+                        <span class="ml-1.5 text-muted-foreground">
+                            — Take it easy. Your weekly streak and programme adherence are protected this week.
+                        </span>
+                    </div>
+                </div>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    class="min-h-9 shrink-0 text-xs"
+                    :disabled="togglingDeload"
+                    @click="toggleDeloadWeek"
+                >
+                    End Deload
+                </Button>
+            </div>
+
             <!-- MODE 1: TODAY'S PROGRAM -->
             <template v-if="activeMode === 'program'">
                 <div v-if="exercises.length === 0" class="rounded-xl border border-dashed border-border p-8 text-center">
@@ -369,6 +427,18 @@ const totalCompletedToday = computed(() => {
                                         <Badge variant="secondary">{{ exerciseTypeLabel(item.exercise.type) }}</Badge>
                                         <Badge v-if="item.exercise.laterality === 'unilateral'" variant="outline">
                                             Left &amp; Right
+                                        </Badge>
+                                        <Badge
+                                            v-if="item.schedule_mode === 'flexible'"
+                                            variant="outline"
+                                            :class="
+                                                item.weekly_sessions_completed >= (item.weekly_target_sessions ?? 1)
+                                                    ? 'border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
+                                                    : 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300'
+                                            "
+                                        >
+                                            <Repeat class="mr-1 size-3" />
+                                            {{ item.weekly_sessions_completed }}/{{ item.weekly_target_sessions }} this week
                                         </Badge>
                                     </div>
                                     <CardDescription class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
@@ -705,6 +775,146 @@ const totalCompletedToday = computed(() => {
                             <Plus class="mr-1.5 size-4" />
                             Log Extra Exercise
                         </Button>
+                    </div>
+                </div>
+
+                <!-- Catch Up Missed Sessions From Earlier This Week -->
+                <div v-if="missedItemsThisWeek.length > 0" class="space-y-3 pt-1">
+                    <button
+                        type="button"
+                        class="flex w-full items-center justify-between rounded-xl border border-amber-500/35 bg-amber-500/8 px-4 py-3 text-left transition-colors hover:bg-amber-500/12"
+                        @click="showCatchUp = !showCatchUp"
+                    >
+                        <div class="flex items-center gap-2.5">
+                            <History class="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                            <div>
+                                <p class="text-sm font-semibold">
+                                    Catch up missed sessions ({{ missedItemsThisWeek.length }})
+                                </p>
+                                <p class="text-xs text-muted-foreground">
+                                    Scheduled earlier this week with no sets logged — log them today to stay on track.
+                                </p>
+                            </div>
+                        </div>
+                        <ChevronDown
+                            class="size-4 shrink-0 text-muted-foreground transition-transform"
+                            :class="showCatchUp ? 'rotate-180' : ''"
+                        />
+                    </button>
+
+                    <div v-if="showCatchUp" class="grid gap-3">
+                        <Card
+                            v-for="item in missedItemsThisWeek"
+                            :key="`missed-${item.id}`"
+                            class="border-amber-500/30 bg-card/85"
+                        >
+                            <CardHeader class="pb-3">
+                                <div class="flex flex-wrap items-start justify-between gap-2">
+                                    <div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <CardTitle class="text-base">{{ item.exercise.name }}</CardTitle>
+                                            <Badge variant="outline" class="border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300">
+                                                Missed {{ item.missed_day_label }}
+                                            </Badge>
+                                            <Badge variant="secondary">{{ exerciseTypeLabel(item.exercise.type) }}</Badge>
+                                        </div>
+                                        <CardDescription class="mt-1 text-xs">
+                                            {{ item.program_name }} · Target:
+                                            <strong class="text-foreground">
+                                                {{ item.target_sets }} ×
+                                                {{ isTimedType(item.exercise.type) ? formatDuration(item.target_duration_seconds) : `${item.target_reps} reps` }}
+                                            </strong>
+                                            · {{ formatWeight(item.target_weight_kg) }}
+                                        </CardDescription>
+                                    </div>
+                                    <div v-if="item.logged_sets.length > 0" class="flex flex-wrap gap-1.5">
+                                        <Badge
+                                            v-for="set in item.logged_sets"
+                                            :key="set.id"
+                                            variant="secondary"
+                                            class="gap-1 text-xs"
+                                        >
+                                            <span v-if="set.side !== 'both'">{{ set.side === 'left' ? 'L' : 'R' }}</span>
+                                            {{ isTimedType(item.exercise.type) ? formatDuration(set.duration_seconds) : `${set.reps}r` }}
+                                            <Trophy v-if="set.is_pb" class="size-3 text-amber-500" />
+                                        </Badge>
+                                    </div>
+                                </div>
+                            </CardHeader>
+                            <CardContent>
+                                <div v-if="isTimedType(item.exercise.type)" class="flex flex-wrap gap-2">
+                                    <template v-if="item.exercise.laterality === 'unilateral'">
+                                        <Button as-child size="sm" class="min-h-10 bg-emerald-600 text-white hover:bg-emerald-700">
+                                            <Link :href="timerUrl(item.exercise.id, 'left', item.id)">
+                                                <TimerIcon class="mr-1.5 size-4" />
+                                                Timer · Left
+                                            </Link>
+                                        </Button>
+                                        <Button as-child size="sm" class="min-h-10 bg-emerald-600 text-white hover:bg-emerald-700">
+                                            <Link :href="timerUrl(item.exercise.id, 'right', item.id)">
+                                                <TimerIcon class="mr-1.5 size-4" />
+                                                Timer · Right
+                                            </Link>
+                                        </Button>
+                                    </template>
+                                    <Button v-else as-child size="sm" class="min-h-10 bg-emerald-600 text-white hover:bg-emerald-700">
+                                        <Link :href="timerUrl(item.exercise.id, 'both', item.id)">
+                                            <Play class="mr-1.5 size-4" />
+                                            Start Timer
+                                        </Link>
+                                    </Button>
+                                </div>
+                                <div v-else class="flex flex-wrap items-center gap-2">
+                                    <div v-if="item.exercise.laterality === 'unilateral'" class="flex gap-1">
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            class="min-h-10"
+                                            :variant="getDraft(`missed-${item.id}`, item.target_reps ?? 10, item.target_weight_kg, item.exercise.laterality).side === 'left' ? 'default' : 'outline'"
+                                            @click="getDraft(`missed-${item.id}`, item.target_reps ?? 10, item.target_weight_kg, item.exercise.laterality).side = 'left'"
+                                        >
+                                            Left
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            class="min-h-10"
+                                            :variant="getDraft(`missed-${item.id}`, item.target_reps ?? 10, item.target_weight_kg, item.exercise.laterality).side === 'right' ? 'default' : 'outline'"
+                                            @click="getDraft(`missed-${item.id}`, item.target_reps ?? 10, item.target_weight_kg, item.exercise.laterality).side = 'right'"
+                                        >
+                                            Right
+                                        </Button>
+                                    </div>
+                                    <Input
+                                        v-model.number="getDraft(`missed-${item.id}`, item.target_reps ?? 10, item.target_weight_kg, item.exercise.laterality).reps"
+                                        type="number"
+                                        min="1"
+                                        class="min-h-10 w-20 text-center tabular-nums"
+                                        aria-label="Reps"
+                                    />
+                                    <span class="text-xs text-muted-foreground">reps @</span>
+                                    <Input
+                                        v-model.number="getDraft(`missed-${item.id}`, item.target_reps ?? 10, item.target_weight_kg, item.exercise.laterality).weight"
+                                        type="number"
+                                        min="0"
+                                        step="0.5"
+                                        class="min-h-10 w-24 text-center tabular-nums"
+                                        aria-label="Weight kg"
+                                    />
+                                    <span class="text-xs text-muted-foreground">kg</span>
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        class="min-h-10 bg-emerald-600 text-white hover:bg-emerald-700"
+                                        :disabled="submittingKey === `missed-${item.id}`"
+                                        @click="logRepsSet(`missed-${item.id}`, item.exercise, item.id, item.target_reps ?? 10, item.target_weight_kg)"
+                                    >
+                                        <Flame class="mr-1.5 size-4" />
+                                        Log Catch-Up Set
+                                    </Button>
+                                </div>
+                            </CardContent>
+                        </Card>
                     </div>
                 </div>
 

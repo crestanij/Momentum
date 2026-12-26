@@ -51,7 +51,9 @@ class DataTransferService
                 'is_active' => $prog->is_active,
                 'items' => $prog->items->map(fn (ProgramItem $item) => [
                     'exercise_name' => $item->exercise?->name,
+                    'schedule_mode' => $item->schedule_mode ?? ProgramItem::SCHEDULE_FIXED,
                     'days_of_week' => $item->days_of_week,
+                    'weekly_target_sessions' => $item->weekly_target_sessions,
                     'sort_order' => $item->sort_order,
                     'target_sets' => $item->target_sets,
                     'target_reps' => $item->target_reps,
@@ -344,10 +346,19 @@ class DataTransferService
                         if (! $ex || ! $ex->exists) {
                             continue;
                         }
+                        $scheduleMode = ($rawItem['schedule_mode'] ?? '') === ProgramItem::SCHEDULE_FLEXIBLE
+                            ? ProgramItem::SCHEDULE_FLEXIBLE
+                            : ProgramItem::SCHEDULE_FIXED;
                         ProgramItem::create([
                             'program_id' => $program->id,
                             'exercise_id' => $ex->id,
-                            'days_of_week' => array_values(array_map('intval', $rawItem['days_of_week'] ?? [1])),
+                            'schedule_mode' => $scheduleMode,
+                            'days_of_week' => $scheduleMode === ProgramItem::SCHEDULE_FLEXIBLE
+                                ? []
+                                : array_values(array_map('intval', $rawItem['days_of_week'] ?? [1])),
+                            'weekly_target_sessions' => $scheduleMode === ProgramItem::SCHEDULE_FLEXIBLE
+                                ? max(1, min(7, (int) ($rawItem['weekly_target_sessions'] ?? 3)))
+                                : null,
                             'sort_order' => (int) ($rawItem['sort_order'] ?? $idx),
                             'target_sets' => max(1, (int) ($rawItem['target_sets'] ?? 3)),
                             'target_reps' => isset($rawItem['target_reps']) ? (int) $rawItem['target_reps'] : null,

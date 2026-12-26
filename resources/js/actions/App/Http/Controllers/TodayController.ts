@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
 const TodayController980bb49ee7ae63891f1d891d2fbcf1c9 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ TodayController980bb49ee7ae63891f1d891d2fbcf1c9.definition = {
 
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
 TodayController980bb49ee7ae63891f1d891d2fbcf1c9.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ TodayController980bb49ee7ae63891f1d891d2fbcf1c9.url = (options?: RouteQueryOptio
 
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
 TodayController980bb49ee7ae63891f1d891d2fbcf1c9.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ TodayController980bb49ee7ae63891f1d891d2fbcf1c9.get = (options?: RouteQueryOptio
 })
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
 TodayController980bb49ee7ae63891f1d891d2fbcf1c9.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ TodayController980bb49ee7ae63891f1d891d2fbcf1c9.head = (options?: RouteQueryOpti
 
     /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
     const TodayController980bb49ee7ae63891f1d891d2fbcf1c9Form = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ TodayController980bb49ee7ae63891f1d891d2fbcf1c9.head = (options?: RouteQueryOpti
 
             /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
         TodayController980bb49ee7ae63891f1d891d2fbcf1c9Form.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ TodayController980bb49ee7ae63891f1d891d2fbcf1c9.head = (options?: RouteQueryOpti
         })
             /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/'
  */
         TodayController980bb49ee7ae63891f1d891d2fbcf1c9Form.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ TodayController980bb49ee7ae63891f1d891d2fbcf1c9.head = (options?: RouteQueryOpti
     TodayController980bb49ee7ae63891f1d891d2fbcf1c9.form = TodayController980bb49ee7ae63891f1d891d2fbcf1c9Form
     /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
 const TodayController728b68b0364ba639bd25efe66777159b = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ TodayController728b68b0364ba639bd25efe66777159b.definition = {
 
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
 TodayController728b68b0364ba639bd25efe66777159b.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ TodayController728b68b0364ba639bd25efe66777159b.url = (options?: RouteQueryOptio
 
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
 TodayController728b68b0364ba639bd25efe66777159b.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +112,7 @@ TodayController728b68b0364ba639bd25efe66777159b.get = (options?: RouteQueryOptio
 })
 /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
 TodayController728b68b0364ba639bd25efe66777159b.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +122,7 @@ TodayController728b68b0364ba639bd25efe66777159b.head = (options?: RouteQueryOpti
 
     /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
     const TodayController728b68b0364ba639bd25efe66777159bForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +132,7 @@ TodayController728b68b0364ba639bd25efe66777159b.head = (options?: RouteQueryOpti
 
             /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
         TodayController728b68b0364ba639bd25efe66777159bForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +141,7 @@ TodayController728b68b0364ba639bd25efe66777159b.head = (options?: RouteQueryOpti
         })
             /**
 * @see \App\Http\Controllers\TodayController::__invoke
- * @see app/Http/Controllers/TodayController.php:16
+ * @see app/Http/Controllers/TodayController.php:18
  * @route '/today'
  */
         TodayController728b68b0364ba639bd25efe66777159bForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

@@ -10,9 +10,52 @@ import { index as exercisesIndex } from '@routes/exercises/index';
 import { index as historyIndex } from '@routes/history/index';
 import { index as statsIndex } from '@routes/stats/index';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { BarChart3, Calendar, ChevronLeft, ChevronRight, Flame, Trophy } from '@lucide/vue';
+import { Activity, ArrowRight, BarChart3, Calendar, ChevronLeft, ChevronRight, Coffee, Flame, Trophy } from '@lucide/vue';
 import type { EChartsOption } from 'echarts';
 import { computed, ref, watch } from 'vue';
+
+interface GlobalOverviewPayload {
+    kpis: {
+        weekly_streak: number;
+        is_deload_week: boolean;
+        sets_30d: number;
+        sets_all_time: number;
+        active_days_30d: number;
+        active_days_all_time: number;
+        pbs_30d: number;
+        pbs_all_time: number;
+    };
+    weekly_trend: {
+        week_start: string;
+        label: string;
+        sets: number;
+        active_days: number;
+        pbs: number;
+        is_deload: boolean;
+    }[];
+    heatmap: {
+        range: [string, string];
+        points: [string, number][];
+        max: number;
+    };
+    recent_pbs: {
+        id: number;
+        exercise_id: number;
+        exercise_name: string;
+        exercise_type: ExerciseType;
+        side: string;
+        date: string;
+        metric: string;
+    }[];
+    top_exercises_30d: {
+        exercise_id: number;
+        name: string;
+        type: ExerciseType;
+        sets: number;
+        sessions: number;
+        pbs: number;
+    }[];
+}
 
 interface ExerciseOption {
     id: number;
@@ -78,11 +121,112 @@ interface StatsPayload {
 }
 
 const props = defineProps<{
+    view: 'overview' | 'exercise';
     exercises: ExerciseOption[];
     stats: StatsPayload | null;
+    overview: GlobalOverviewPayload | null;
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Stats', href: statsIndex.url() }];
+
+function switchView(nextView: 'overview' | 'exercise') {
+    if (nextView === 'overview') {
+        router.visit(statsIndex.url({ query: { view: 'overview' } }), { preserveScroll: true });
+        return;
+    }
+    const firstId = props.stats?.exercise.id ?? props.exercises[0]?.id;
+    router.visit(
+        statsIndex.url({
+            query: firstId ? { view: 'exercise', exercise_id: firstId } : { view: 'exercise' },
+        }),
+        { preserveScroll: true },
+    );
+}
+
+const overviewTrendOption = computed<EChartsOption>(() => {
+    if (!props.overview) return {};
+    const trend = props.overview.weekly_trend;
+    return {
+        tooltip: {
+            trigger: 'axis',
+        },
+        legend: {
+            bottom: 0,
+        },
+        grid: { top: 20, left: 46, right: 44, bottom: 44 },
+        xAxis: {
+            type: 'category',
+            data: trend.map((w) => (w.is_deload ? `${w.label} (Deload)` : w.label)),
+        },
+        yAxis: [
+            { type: 'value', name: 'Sets' },
+            { type: 'value', name: 'Days', min: 0, max: 7 },
+        ],
+        series: [
+            {
+                name: 'Sets Logged',
+                type: 'bar',
+                data: trend.map((w) => ({
+                    value: w.sets,
+                    itemStyle: {
+                        color: w.is_deload ? '#38bdf8' : '#10b981',
+                        borderRadius: [4, 4, 0, 0],
+                    },
+                })),
+            },
+            {
+                name: 'Active Days',
+                type: 'line',
+                yAxisIndex: 1,
+                smooth: 0.25,
+                symbolSize: 7,
+                itemStyle: { color: '#f59e0b' },
+                lineStyle: { width: 2.5 },
+                data: trend.map((w) => w.active_days),
+            },
+        ],
+    };
+});
+
+const overviewHeatmapOption = computed<EChartsOption>(() => {
+    if (!props.overview) return {};
+    const hm = props.overview.heatmap;
+    const maxVal = Math.max(1, hm.max);
+    return {
+        tooltip: {
+            formatter: (params: unknown) => {
+                const p = params as { value?: [string, number] };
+                if (!p?.value) return '';
+                return `${p.value[0]}: <strong>${p.value[1]} sets</strong>`;
+            },
+        },
+        visualMap: {
+            min: 0,
+            max: maxVal,
+            show: false,
+            inRange: {
+                color: ['#064e3b', '#059669', '#10b981', '#34d399'],
+            },
+        },
+        calendar: {
+            top: 24,
+            left: 36,
+            right: 16,
+            bottom: 10,
+            cellSize: ['auto', 14],
+            range: hm.range,
+            itemStyle: { borderWidth: 2, borderColor: 'transparent' },
+            yearLabel: { show: false },
+        },
+        series: [
+            {
+                type: 'heatmap',
+                coordinateSystem: 'calendar',
+                data: hm.points,
+            },
+        ],
+    };
+});
 
 const showTargetPace = ref(true);
 const enabledMonths = ref<Set<string>>(new Set());
@@ -351,12 +495,37 @@ function onHeatmapClick(params: unknown) {
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight">Stats</h1>
                     <p class="text-sm text-muted-foreground">
-                        Track cumulative monthly curves, daily frequency, and annual consistency per exercise.
+                        {{
+                            view === 'overview'
+                                ? 'Cross-exercise consistency, weekly streaks, 12-week volume trend, and PB trophy feed.'
+                                : 'Track cumulative monthly curves, daily frequency, and annual consistency per exercise.'
+                        }}
                     </p>
                 </div>
 
-                <div v-if="exercises.length > 0 && stats" class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="grid grid-cols-2 rounded-lg border border-border bg-muted p-0.5">
+                        <button
+                            type="button"
+                            class="min-h-10 rounded-md px-3 text-xs font-semibold transition-colors"
+                            :class="view === 'overview' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'"
+                            @click="switchView('overview')"
+                        >
+                            Overview
+                        </button>
+                        <button
+                            type="button"
+                            class="min-h-10 rounded-md px-3 text-xs font-semibold transition-colors"
+                            :class="view === 'exercise' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'"
+                            :disabled="exercises.length === 0"
+                            @click="switchView('exercise')"
+                        >
+                            By Exercise
+                        </button>
+                    </div>
+
                     <select
+                        v-if="view === 'exercise' && exercises.length > 0 && stats"
                         :value="stats.exercise.id"
                         class="h-11 rounded-lg border border-input bg-background px-3 py-2 text-sm font-medium"
                         @change="reloadWith({ exercise_id: Number(($event.target as HTMLSelectElement).value), side: 'combined', metric: 'volume' })"
@@ -368,7 +537,156 @@ function onHeatmapClick(params: unknown) {
                 </div>
             </div>
 
-            <div v-if="!stats" class="rounded-xl border border-dashed border-border p-10 text-center">
+            <!-- GLOBAL OVERVIEW VIEW -->
+            <template v-if="view === 'overview' && overview">
+                <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                    <Card>
+                        <CardHeader class="pb-1">
+                            <CardDescription class="flex items-center gap-1.5 text-xs">
+                                <Flame class="size-3.5 text-emerald-500" />
+                                Weekly Streak
+                            </CardDescription>
+                            <CardTitle class="flex items-center gap-2 text-2xl tabular-nums">
+                                {{ overview.kpis.weekly_streak }} {{ overview.kpis.weekly_streak === 1 ? 'week' : 'weeks' }}
+                                <Badge v-if="overview.kpis.is_deload_week" class="bg-sky-600 text-[10px] text-white">
+                                    <Coffee class="mr-1 size-3" /> Deload
+                                </Badge>
+                            </CardTitle>
+                            <p class="text-xs text-muted-foreground">Protected during deload weeks</p>
+                        </CardHeader>
+                    </Card>
+
+                    <Card>
+                        <CardHeader class="pb-1">
+                            <CardDescription class="flex items-center gap-1.5 text-xs">
+                                <Activity class="size-3.5 text-sky-500" />
+                                Sets Logged (30d)
+                            </CardDescription>
+                            <CardTitle class="text-2xl tabular-nums">{{ overview.kpis.sets_30d }}</CardTitle>
+                            <p class="text-xs text-muted-foreground">{{ overview.kpis.sets_all_time }} all-time sets</p>
+                        </CardHeader>
+                    </Card>
+
+                    <Card>
+                        <CardHeader class="pb-1">
+                            <CardDescription class="flex items-center gap-1.5 text-xs">
+                                <Calendar class="size-3.5 text-emerald-500" />
+                                Active Days (30d)
+                            </CardDescription>
+                            <CardTitle class="text-2xl tabular-nums">{{ overview.kpis.active_days_30d }}</CardTitle>
+                            <p class="text-xs text-muted-foreground">{{ overview.kpis.active_days_all_time }} all-time training days</p>
+                        </CardHeader>
+                    </Card>
+
+                    <Card>
+                        <CardHeader class="pb-1">
+                            <CardDescription class="flex items-center gap-1.5 text-xs">
+                                <Trophy class="size-3.5 text-amber-500" />
+                                Personal Bests (30d)
+                            </CardDescription>
+                            <CardTitle class="text-2xl tabular-nums text-amber-600 dark:text-amber-400">
+                                {{ overview.kpis.pbs_30d }}
+                            </CardTitle>
+                            <p class="text-xs text-muted-foreground">{{ overview.kpis.pbs_all_time }} all-time PBs</p>
+                        </CardHeader>
+                    </Card>
+                </div>
+
+                <!-- 12-Week Volume & Frequency Trend -->
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Weekly Training Volume &amp; Frequency (Last 12 Weeks)</CardTitle>
+                        <CardDescription>Total sets logged and active training days per ISO week. Blue bars mark deload weeks.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <EChart :option="overviewTrendOption" height="280px" />
+                    </CardContent>
+                </Card>
+
+                <!-- Combined 12-Month Heatmap -->
+                <Card>
+                    <CardHeader>
+                        <CardTitle>All-Exercise Annual Consistency Heatmap</CardTitle>
+                        <CardDescription>Every training day across your entire library. Click any day to inspect or edit in History.</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <EChart :option="overviewHeatmapOption" height="175px" @chart-click="onHeatmapClick" />
+                    </CardContent>
+                </Card>
+
+                <!-- Bottom 2-Column: Recent PBs Trophy Feed + Top Exercises -->
+                <div class="grid gap-4 lg:grid-cols-2">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle class="flex items-center gap-2 text-base">
+                                <Trophy class="size-4 text-amber-500" />
+                                Recent Personal Bests
+                            </CardTitle>
+                            <CardDescription>Your latest breakthroughs across all exercises.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div v-if="overview.recent_pbs.length === 0" class="py-6 text-center text-sm text-muted-foreground">
+                                Log sets to start building your PB trophy feed.
+                            </div>
+                            <div v-else class="divide-y divide-border">
+                                <div
+                                    v-for="pb in overview.recent_pbs"
+                                    :key="pb.id"
+                                    class="flex items-center justify-between gap-2 py-2.5 first:pt-0 last:pb-0"
+                                >
+                                    <div class="min-w-0">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <Link
+                                                :href="statsIndex.url({ query: { exercise_id: pb.exercise_id } })"
+                                                class="truncate text-sm font-semibold hover:underline"
+                                            >
+                                                {{ pb.exercise_name }}
+                                            </Link>
+                                            <Badge v-if="pb.side !== 'both'" variant="outline" class="text-[10px] uppercase">
+                                                {{ pb.side }}
+                                            </Badge>
+                                        </div>
+                                        <p class="text-xs text-muted-foreground">{{ pb.metric }}</p>
+                                    </div>
+                                    <span class="shrink-0 text-xs tabular-nums text-muted-foreground">{{ formatPbDate(pb.date) }}</span>
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle class="text-base">Most Trained Exercises (30d)</CardTitle>
+                            <CardDescription>Click any exercise to open its cumulative monthly curves.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div v-if="overview.top_exercises_30d.length === 0" class="py-6 text-center text-sm text-muted-foreground">
+                                No sets logged in the last 30 days yet.
+                            </div>
+                            <div v-else class="divide-y divide-border">
+                                <Link
+                                    v-for="ex in overview.top_exercises_30d"
+                                    :key="ex.exercise_id"
+                                    :href="statsIndex.url({ query: { exercise_id: ex.exercise_id } })"
+                                    class="flex items-center justify-between gap-2 py-2.5 transition-colors first:pt-0 last:pb-0 hover:text-emerald-600 dark:hover:text-emerald-400"
+                                >
+                                    <div class="min-w-0">
+                                        <p class="truncate text-sm font-semibold">{{ ex.name }}</p>
+                                        <p class="text-xs text-muted-foreground">
+                                            {{ ex.sets }} sets · {{ ex.sessions }} {{ ex.sessions === 1 ? 'day' : 'days' }}
+                                            <span v-if="ex.pbs > 0" class="ml-1 text-amber-600 dark:text-amber-400">· {{ ex.pbs }} PB</span>
+                                        </p>
+                                    </div>
+                                    <ArrowRight class="size-4 shrink-0 text-muted-foreground" />
+                                </Link>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+            </template>
+
+            <!-- EXERCISE DETAIL VIEW -->
+            <div v-else-if="!stats" class="rounded-xl border border-dashed border-border p-10 text-center">
                 <BarChart3 class="mx-auto size-10 text-muted-foreground/60" />
                 <h2 class="mt-3 text-base font-semibold">No exercises to graph yet</h2>
                 <p class="mt-1 text-sm text-muted-foreground">Create an exercise in your library and log sets to see your monthly comparison graph.</p>

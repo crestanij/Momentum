@@ -23,8 +23,13 @@ class StatsController extends Controller
             ->orderBy('name')
             ->get(['id', 'name', 'type', 'laterality', 'default_weight_kg', 'is_archived']);
 
-        $selectedExercise = null;
         $requestedId = $request->integer('exercise_id');
+        $requestedView = $request->string('view')->toString();
+
+        // Default to overview unless an explicit exercise_id or view=exercise is requested
+        $view = ($requestedId > 0 || $requestedView === 'exercise') ? 'exercise' : 'overview';
+
+        $selectedExercise = null;
         if ($requestedId > 0) {
             $selectedExercise = $exercises->firstWhere('id', $requestedId);
         }
@@ -33,7 +38,7 @@ class StatsController extends Controller
         }
 
         $stats = null;
-        if ($selectedExercise) {
+        if ($selectedExercise && $view === 'exercise') {
             $side = $request->string('side')->toString() ?: 'combined';
             if (! in_array($side, ['combined', 'left', 'right', 'split'], true)) {
                 $side = 'combined';
@@ -44,9 +49,13 @@ class StatsController extends Controller
             $stats = $statsService->getExerciseStats($user, $selectedExercise, $side, $metric, $barMonth);
         }
 
+        $overview = $view === 'overview' ? $statsService->getGlobalOverview($user) : null;
+
         return Inertia::render('Stats', [
+            'view' => $view,
             'exercises' => $exercises->values()->all(),
             'stats' => $stats,
+            'overview' => $overview,
         ]);
     }
 }

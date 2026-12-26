@@ -11,10 +11,15 @@ class ProgramItem extends Model
 {
     use HasFactory;
 
+    public const SCHEDULE_FIXED = 'fixed';
+    public const SCHEDULE_FLEXIBLE = 'flexible';
+
     protected $fillable = [
         'program_id',
         'exercise_id',
         'days_of_week',
+        'schedule_mode',
+        'weekly_target_sessions',
         'sort_order',
         'target_sets',
         'target_reps',
@@ -26,6 +31,7 @@ class ProgramItem extends Model
     {
         return [
             'days_of_week' => 'array',
+            'weekly_target_sessions' => 'integer',
             'sort_order' => 'integer',
             'target_sets' => 'integer',
             'target_reps' => 'integer',
@@ -49,8 +55,17 @@ class ProgramItem extends Model
         return $this->hasMany(WorkoutLog::class);
     }
 
+    public function isFlexible(): bool
+    {
+        return ($this->schedule_mode ?? self::SCHEDULE_FIXED) === self::SCHEDULE_FLEXIBLE;
+    }
+
     public function runsOnIsoDay(int $isoDay): bool
     {
+        if ($this->isFlexible()) {
+            return false;
+        }
+
         return in_array($isoDay, array_map('intval', $this->days_of_week ?? []), true);
     }
 }
